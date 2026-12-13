@@ -12,6 +12,19 @@ const objects=[
 {name:"Wrapped present",x:.061,y:.705,digital:false,icon:"🎁",detail:"A wrapped parcel with a ribbon. Its contents are not established; there is no visible digital device."},
 {name:"Overturned chair",x:.254,y:.735,digital:false,icon:"▧",detail:"A wooden chair lying on the floor. Its position should be photographed as physical scene context."}
 ];
+// Object-shaped search regions in normalized panorama coordinates. No visible markers.
+const searchRegions=[
+[.465,.505,.561,.648], // laptop
+[.513,.669,.579,.738], // phone
+[.605,.582,.638,.653], // watch
+[.651,.687,.719,.752], // USB
+[.756,.379,.870,.527], // CCTV
+[.410,.599,.463,.679], // mug
+[.338,.580,.415,.647], // paper
+[.152,.466,.205,.577], // bear
+[.025,.628,.100,.784], // present
+[.183,.650,.311,.865]  // chair
+];
 const css=document.createElement("style");
 css.textContent=`
 body:has(#northScene) main{max-width:1600px}
@@ -80,12 +93,19 @@ body:has(#northScene) main{max-width:1600px}
 #northScene .cctv-console input[type=range]{width:100%;accent-color:#ffc75a;padding:0;margin:9px 0;cursor:pointer}
 #northScene .cctv-console .cctv-readout{font:13px monospace;color:#e4cda2}
 #northScene .cctv-console p{font-size:13px;margin:8px 0}
+
+/* Keep object controls available to keyboard and screen-reader users without revealing the hunt. */
+#northScene .nspot,#northScene .nspot:hover,#northScene .nspot.collected{pointer-events:none!important;opacity:0;background:transparent!important;border:0!important;box-shadow:none!important;scale:1!important}
+#northScene .nspot:focus-visible{opacity:1;outline:3px solid #ffdd68!important;background:#15212bcc!important;border-radius:50%;box-shadow:0 0 0 4px #0008!important}
+#northScene .nspot svg{display:none}
+#northScene .nspot:focus-visible svg{display:block}
+#northScene .nnotice{font-size:14px}
 `;document.head.append(css);
 function node(tag,cl,html){let n=document.createElement(tag);if(cl)n.className=cl;if(html!==undefined)n.innerHTML=html;return n}
 function makeButton(parent,label,action,cl){let b=node("button",cl);b.type="button";b.textContent=label;b.onclick=action;parent.append(b);return b}
 function startScene(){
 const c=$("challenge");c.classList.add("north-active");c.replaceChildren();const root=node("div");root.id="northScene";c.append(root);
-const canvas=node("canvas");canvas.tabIndex=0;canvas.setAttribute("aria-label","Interactive panoramic workshop. Drag to look around, or use arrow keys to turn, plus and minus to zoom.");root.append(canvas);
+const canvas=node("canvas");canvas.tabIndex=0;canvas.setAttribute("aria-label","Interactive panoramic workshop. Drag to look around and click objects to inspect. Use arrow keys to turn, plus and minus to zoom. Tab to inspectable objects, or use the accessible object list.");root.append(canvas);
 const spots=node("div","nspots");root.append(spots);
 const hud=node("div","nhud");root.append(hud);
 const header=node("div","nheader");hud.append(header);
@@ -93,7 +113,7 @@ header.append(node("div","nplate nbrand","❄ CSI: <strong>NORTH POLE</strong>")
 const count=node("div","nplate ncounter","Evidence collected<strong>0</strong>");header.append(count);
 const brief=node("details","nplate nbrief","<summary>▤ Investigation briefing</summary><p><span>01</span> Search the workshop.</p><p><span>02</span> Inspect objects without altering them.</p><p><span>03</span> Collect devices that may hold digital evidence.</p><p><span>04</span> Submit your evidence bag for review.</p>");brief.open=true;hud.append(brief);
 const zoom=node("div","nzoom");hud.append(zoom);
-const notice=node("div","nplate nnotice","⤧ Drag to look around · scroll to zoom");hud.append(notice);
+const notice=node("div","nplate nnotice","⤧ Drag to look around · click objects to inspect · scroll to zoom");hud.append(notice);
 const bottom=node("div","nplate nbottom");hud.append(bottom);
 const bag=node("div","nbag","<b>▣ Evidence bag</b>");bottom.append(bag);
 const slots=node("div","nslots");bag.append(slots);
@@ -171,7 +191,7 @@ function cctvPlayback(){
 
 function openObject(i){selected=i;if(!state.seen.includes(i)){state.seen.push(i);store()}let o=objects[i];inspect.hidden=false;inspect.classList.toggle("cctv-open",o.name==="CCTV system");inspect.replaceChildren();let h=node("h3");h.textContent=o.icon+" "+o.name;let p=node("p");p.textContent=o.detail;inspect.append(h,p);if(o.name==="CCTV system")cctvPlayback();let a=node("div","nactions");inspect.append(a);makeButton(a,picked.has(i)?"Remove from bag":"+ Collect",()=>{if(picked.has(i))picked.delete(i);else picked.add(i);store();update();inspect.hidden=true;say(picked.has(i)?"Evidence bag updated: "+o.name:"Removed: "+o.name)},"ncollect");makeButton(a,"× Leave",()=>{inspect.hidden=true;selected=-1},"nleave")}
 const buttons=objects.map((o,i)=>{let b=node("button","nspot");b.type="button";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>';b.setAttribute("aria-label","Inspect "+o.name);b.onclick=()=>openObject(i);spots.append(b);return b});
-makeButton(actions,"Inspect",()=>{if(selected>=0)openObject(selected);else say("Click a glowing magnifying glass to inspect an object.")});
+makeButton(actions,"Inspect",()=>{if(selected>=0)openObject(selected);else say("Click directly on an object in the workshop to inspect it.")});
 makeButton(actions,"+ Collect",()=>{if(selected<0){say("Inspect an object first.");return}picked.add(selected);store();update();inspect.hidden=true;say("Evidence bag updated: "+objects[selected].name)},"ncollect");
 makeButton(actions,"× Leave",()=>{inspect.hidden=true;selected=-1},"nleave");
 makeButton(actions,"Hint",()=>{state.hint=true;store();say("Look for objects that can store, record or transmit digital information. Do not switch on or connect devices.")});
@@ -191,12 +211,42 @@ function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);g
 program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,v));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error("Viewer shader link failed");gl.useProgram(program);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);let a=gl.getAttribLocation(program,"pos");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);uniforms=Object.fromEntries(["size","yaw","pitch","fov"].map(n=>[n,gl.getUniformLocation(program,n)]));
 }
 let fallback=null;
-function initFlat(){mode="flat";canvas.style.visibility="hidden";fallback=node("canvas","nflat");fallback.tabIndex=0;fallback.setAttribute("aria-label","Panoramic compatibility view");root.insertBefore(fallback,spots);ctx=fallback.getContext("2d");bindInput(fallback);notice.textContent="Compatibility view · drag around the panorama";}
+function initFlat(){mode="flat";canvas.style.visibility="hidden";fallback=node("canvas","nflat");fallback.tabIndex=0;fallback.setAttribute("aria-label","Panoramic compatibility view");root.insertBefore(fallback,spots);ctx=fallback.getContext("2d");bindInput(fallback);notice.textContent="Compatibility view · drag to explore and click objects";}
 function draw(){if(!alive||!ready)return;let w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;let d=Math.min(devicePixelRatio||1,1.5),cw=Math.round(w*d),ch=Math.round(h*d),t=Math.tan(fov/2);
 if(mode==="sphere"){if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}gl.viewport(0,0,cw,ch);gl.uniform2f(uniforms.size,cw,ch);gl.uniform1f(uniforms.yaw,yaw);gl.uniform1f(uniforms.pitch,pitch);gl.uniform1f(uniforms.fov,fov);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 else{if(fallback.width!==cw||fallback.height!==ch){fallback.width=cw;fallback.height=ch}let span=fov/(2*Math.PI),vspan=Math.min(1,span*2*h/w),center=((yaw/(2*Math.PI)+.5)%1+1)%1,cy=.5-pitch/Math.PI;let sy=Math.max(0,Math.min(1-vspan,cy-vspan/2));for(let k=-1;k<=1;k++){let dx=(k-center+span/2)/span*cw;ctx.drawImage(im,0,sy*im.height,im.width,vspan*im.height,dx,0,cw/span,ch)}}
 objects.forEach((o,i)=>{let a=(o.x-.5)*2*Math.PI,b=(.5-o.y)*Math.PI,wx=Math.sin(a)*Math.cos(b),wy=Math.sin(b),wz=Math.cos(a)*Math.cos(b),rx=Math.cos(yaw)*wx-Math.sin(yaw)*wz,fw=Math.sin(yaw)*wx+Math.cos(yaw)*wz,ry=Math.cos(pitch)*wy-Math.sin(pitch)*fw,rz=Math.sin(pitch)*wy+Math.cos(pitch)*fw;let px,py,visible;if(mode==="sphere"){px=.5+.5*rx/(rz*t);py=.5-.5*ry/(rz*t*h/w);visible=rz>0}else{let span=fov/(2*Math.PI),vspan=Math.min(1,span*2*h/w),center=((yaw/(2*Math.PI)+.5)%1+1)%1,sy=Math.max(0,Math.min(1-vspan,.5-pitch/Math.PI-vspan/2));let off=((o.x-center+.5)%1+1)%1-.5;px=.5+off/span;py=(o.y-sy)/vspan;visible=true}let n=buttons[i];n.hidden=!(visible&&px>.025&&px<.975&&py>.025&&py<.975);if(!n.hidden){n.style.left=px*100+"%";n.style.top=py*100+"%"}})}
-function bindInput(el){let drag=null;el.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture?.(e.pointerId)});el.addEventListener("pointermove",e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*fov/root.clientWidth;pitch=Math.max(-1.35,Math.min(1.35,pitch+(e.clientY-drag.y)*fov/root.clientWidth));drag={x:e.clientX,y:e.clientY};draw()});for(let name of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(name,()=>drag=null);el.addEventListener("wheel",e=>{e.preventDefault();fov=Math.max(.48,Math.min(2.1,fov+Math.sign(e.deltaY)*.12));draw()},{passive:false});el.addEventListener("keydown",e=>{let used=true;switch(e.key){case"ArrowLeft":yaw-=.12;break;case"ArrowRight":yaw+=.12;break;case"ArrowUp":pitch=Math.min(1.35,pitch+.12);break;case"ArrowDown":pitch=Math.max(-1.35,pitch-.12);break;case"+":case"=":fov=Math.max(.48,fov-.12);break;case"-":fov=Math.min(2.1,fov+.12);break;default:used=false}if(used){e.preventDefault();draw()}})}
+function searchAt(clientX,clientY){
+if(!ready||!inspect.hidden||!list.hidden)return;
+const r=root.getBoundingClientRect(),w=root.clientWidth,h=root.clientHeight;
+if(!w||!h)return;
+const px=(clientX-r.left-root.clientLeft)/w,py=(clientY-r.top-root.clientTop)/h;
+let u,v;
+if(mode==="sphere"){
+ const t=Math.tan(fov/2),x=(px*2-1)*t,y=(1-py*2)*t*h/w;
+ const norm=Math.hypot(x,y,1),dx=x/norm,dy=y/norm,dz=1/norm;
+ const fw=Math.cos(pitch)*dz-Math.sin(pitch)*dy;
+ const wy=Math.sin(pitch)*dz+Math.cos(pitch)*dy;
+ const wx=Math.cos(yaw)*dx+Math.sin(yaw)*fw,wz=-Math.sin(yaw)*dx+Math.cos(yaw)*fw;
+ u=((Math.atan2(wx,wz)/(2*Math.PI)+.5)%1+1)%1;v=.5-Math.asin(Math.max(-1,Math.min(1,wy)))/Math.PI;
+}else{
+ const span=fov/(2*Math.PI),vspan=Math.min(1,span*2*h/w),center=((yaw/(2*Math.PI)+.5)%1+1)%1,sy=Math.max(0,Math.min(1-vspan,.5-pitch/Math.PI-vspan/2));
+ u=((center+(px-.5)*span)%1+1)%1;v=sy+py*vspan;
+}
+let best=-1,distance=Infinity;
+searchRegions.forEach((box,i)=>{if(u<box[0]||u>box[2]||v<box[1]||v>box[3])return;const o=objects[i],score=((u-o.x)/(box[2]-box[0]))**2+((v-o.y)/(box[3]-box[1]))**2;if(score<distance){distance=score;best=i}});
+if(best>=0)openObject(best);
+else say("Nothing to inspect at that point. Keep exploring the room.");
+}
+function bindInput(el){
+ let drag=null;
+ el.addEventListener("pointerdown",e=>{if(e.button!==0||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};el.setPointerCapture?.(e.pointerId)});
+ el.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;if(drag.moved){yaw-=dx*fov/root.clientWidth;pitch=Math.max(-1.35,Math.min(1.35,pitch+dy*fov/root.clientWidth));draw()}drag.x=e.clientX;drag.y=e.clientY});
+ el.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const isClick=!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<=6;drag=null;if(isClick)searchAt(e.clientX,e.clientY)});
+ for(const name of ["pointercancel","lostpointercapture"])el.addEventListener(name,()=>drag=null);
+ el.addEventListener("wheel",e=>{e.preventDefault();fov=Math.max(.48,Math.min(2.1,fov+Math.sign(e.deltaY)*.12));draw()},{passive:false});
+ el.addEventListener("keydown",e=>{let used=true;switch(e.key){case"ArrowLeft":yaw-=.12;break;case"ArrowRight":yaw+=.12;break;case"ArrowUp":pitch=Math.min(1.35,pitch+.12);break;case"ArrowDown":pitch=Math.max(-1.35,pitch-.12);break;case"+":case"=":fov=Math.max(.48,fov-.12);break;case"-":fov=Math.min(2.1,fov+.12);break;default:used=false}if(used){e.preventDefault();draw()}});
+}
 bindInput(canvas);const observer=new ResizeObserver(()=>draw());observer.observe(root);buttons.forEach(b=>b.hidden=true);update();
 im.onload=()=>{if(!alive)return;try{initGL()}catch(e){initFlat()}ready=true;load.hidden=true;draw()};
 im.onerror=()=>{if(!alive)return;load.textContent="The workshop panorama could not load. Use the accessible object list to continue, or ask your teacher to check the image upload.";say("Panorama image unavailable. Other investigation stages remain available.","bad")};
