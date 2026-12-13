@@ -1,0 +1,168 @@
+(()=>{
+const prior=render;
+const css=document.createElement("style");
+css.textContent=`
+body:has(.forensic-computer) main{max-width:1420px}
+#challenge:has(.forensic-computer){padding:clamp(12px,2vw,24px)}
+.pc-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:18px;align-items:start}
+.forensic-computer{border:7px solid #35414d;border-bottom:16px solid #283440;border-radius:17px;box-shadow:0 12px 40px #0008;background:#122838;overflow:hidden;color:#202d39;min-width:0}
+.pc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px;background:#122331;color:#edf4f8;font:600 12px system-ui;letter-spacing:.04em}
+.pc-desktop{min-height:560px;position:relative;display:flex;flex-direction:column;background:linear-gradient(125deg,#0d203ab0,#0d203a35),url("workshop-360.jpg") center/cover}
+.pc-icons{display:flex;gap:10px;flex-wrap:wrap;padding:13px}
+#challenge .pc-icon{width:86px;min-height:76px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;color:white;text-shadow:0 2px 5px #000;background:#0b182d5c;border:1px solid #ffffff30;border-radius:7px;margin:0;padding:6px;font:600 12px system-ui}
+#challenge .pc-icon:hover{background:#bce6ff30;border-color:#d4f0ff}
+.pc-icon span{font-size:30px;line-height:1.1}
+.pc-window{margin:0 10px 12px;min-height:425px;background:#f8fafc;border:1px solid #91a7b9;border-radius:9px;overflow:hidden;box-shadow:0 7px 23px #0006}
+.pc-titlebar{display:flex;align-items:center;justify-content:space-between;background:#e7eef5;padding:8px 12px;color:#263b4b;font-size:13px;font-weight:bold}
+#challenge .pc-titlebar button{border:none;background:transparent;color:#263b4b;font-size:20px;line-height:1;padding:0 8px;margin:0}
+.pc-address{padding:8px 12px;border-bottom:1px solid #c9d5df;background:white;font:12px monospace;overflow-wrap:anywhere}
+.pc-files{display:grid;grid-template-columns:130px minmax(0,1fr);min-height:380px}
+.pc-sidebar{background:#eaf0f6;border-right:1px solid #d3dee8;padding:7px}
+#challenge .pc-sidebar button{display:block;text-align:left;width:100%;font-size:12px;padding:8px 5px;background:transparent;border:0;color:#2a4156;margin:2px 0;border-radius:5px}
+#challenge .pc-sidebar button.active{background:#c7e0f6;font-weight:800}
+.pc-main{padding:12px;overflow:auto;max-height:545px;min-width:0}
+.pc-main h3,.pc-main h4{color:#1a3146;margin:4px 0 10px}
+.pc-main p{font-size:13px;line-height:1.45;color:#35485b}
+.pc-table{width:100%;border-collapse:collapse;font-size:12px}
+.pc-table th{background:#e9eff4;color:#435a6b;text-align:left;padding:7px;border-bottom:1px solid #d5e1eb}
+.pc-table td{padding:4px;border-bottom:1px solid #e2e9ef;vertical-align:middle}
+#challenge .pc-file{border:0;background:transparent;color:#163c5c;text-align:left;font-size:13px;padding:7px 3px;margin:0;display:flex;align-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere}
+#challenge .pc-file:hover{background:#dbeaf6}
+.pc-file span{font-size:20px;flex-shrink:0}
+.pc-file-status{font-size:11px;color:#536c7b}
+.pc-taskbar{margin-top:auto;background:#15283beb;color:white;display:flex;justify-content:space-between;gap:12px;padding:11px 13px;font:12px system-ui}
+.pc-taskbar b{color:#aee8ff}
+.pc-home{margin:auto;padding:20px;color:white;text-align:center;background:#102c42b8;border-radius:12px;max-width:80%}
+.pc-home h3{color:white;margin-top:0}
+.pc-side{background:#102638;border:1px solid #48687b;border-radius:14px;padding:17px}
+.pc-side h3{color:#ffdf98;margin:0 0 10px}
+.pc-side p{font-size:14px;line-height:1.5}
+.pc-phase{font-size:12px;letter-spacing:.09em;color:#94c9dd;font-weight:bold}
+.pc-checks{background:#1b3a4a;padding:12px;border-radius:9px;font-size:13px;line-height:1.65;color:#d0dce5}
+.pc-checks .done{color:#a4f8bc}
+.pc-preview-meta{font-size:11px;color:#526477;padding:10px;background:#e5edf4;border:1px solid #c6d3df;border-radius:7px;overflow-wrap:anywhere;line-height:1.5}
+.pc-preview-content{margin:12px 0;padding:13px;background:white;border:1px solid #d3dee7;border-radius:6px;overflow-wrap:anywhere}
+.pc-preview-content pre{white-space:pre-wrap;background:#eef3f8;color:#1e384e;font:12px/1.6 monospace;padding:12px}
+#challenge .pc-main button.pc-action{font-size:13px;background:#205f90;color:white;border:1px solid #1a507e;padding:9px 12px;margin:5px 3px}
+#challenge .pc-main button.pc-action.collect{background:#13794c;border-color:#0d6940}
+.pc-album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#challenge .pc-photo-file{display:block;margin:0;padding:5px;width:100%;background:white;color:#233b4d;border:1px solid #d2dee8;border-radius:6px;font-size:11px;font-weight:600;text-align:left;overflow-wrap:anywhere}
+.pc-photo-tile{width:100%;aspect-ratio:1;display:block;background-image:url("santa-photo-album.webp");background-size:300% 200%;background-repeat:no-repeat;background-color:#e3e9ed;border-radius:5px}
+.pc-photo-large{max-width:360px;margin:0 auto 12px}
+.pc-ransom{padding:20px 12px;background:repeating-linear-gradient(0deg,#e5d8be 0 2px,#ede2cd 2px 6px);color:#211c16;border:1px solid #c6b38e;box-shadow:1px 4px 9px #0002;text-align:center;font-family:Georgia,serif}
+.pc-ransom .word{display:inline-block;white-space:nowrap;margin:4px 3px}
+.pc-ransom .letter{display:inline-block;padding:2px 3px;margin:1px;background:#fdfaf2;color:#151515;font-size:clamp(17px,2vw,28px);font-weight:900;box-shadow:1px 2px 2px #0004}
+.pc-receipt{background:#fff;color:#273847;box-shadow:0 3px 10px #0002;border:1px solid #dae1e6;padding:18px;font:13px/1.55 system-ui}
+.pc-receipt .merchant{font-weight:900;font-size:20px;color:#234c6a;border-bottom:2px solid #cddde7;padding-bottom:9px;margin-bottom:12px}
+.pc-receipt .receipt-total{font-size:18px;font-weight:800;border-top:1px dashed #8295a5;padding-top:10px}
+.pc-evidence{background:#1a3948;padding:9px 12px;border-radius:8px;margin:10px 0}
+.pc-evidence p{margin:7px 0}
+.pc-evidence button{font-size:12px;padding:5px 9px}
+.pc-questions{margin-top:13px;border-top:1px solid #49687b;padding-top:10px}
+.pc-questions label{font-size:13px;line-height:1.4;margin:9px 0}
+.pc-questions select{width:100%;font-size:13px;padding:9px;color:#192d3d;background:#f3f7f9}
+.pc-side [hidden]{display:none!important}
+.pc-feedback{min-height:30px;font-weight:650}
+#challenge .pc-side .mission-next{width:100%;white-space:normal;font-size:16px!important}
+#challenge .pc-side button{font-size:13px}
+@media(max-width:960px){.pc-layout{grid-template-columns:1fr}.pc-side{order:2}}
+@media(max-width:570px){.pc-files{grid-template-columns:1fr}.pc-sidebar{display:flex;flex-wrap:wrap}.pc-sidebar button{width:auto!important}.pc-album{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-table th:nth-child(2),.pc-table td:nth-child(2){display:none}}
+`;
+document.head.append(css);
+const files=[
+{id:"schedule",folder:"Documents",name:"Christmas_delivery_schedule.pdf",type:"PDF document",modified:"23 Dec · 16:50",size:"88 KB",text:"CHRISTMAS EVE DELIVERY SCHEDULE\n24 December\n19:00 Final sleigh inspection\n20:00 Load presents\n21:30 Reindeer harness check\n22:00 Departure\nAll teams: keep the route map in the secure office."},
+{id:"inventory",folder:"Documents",name:"Toy_inventory.csv",type:"CSV spreadsheet",modified:"23 Dec · 17:27",size:"12 KB",text:"Toy type, Packed, Remaining\nTrain sets, 600, 0\nTeddy bears, 800, 0\nBuilding blocks, 500, 0\nBooks, 500, 0\nTOTAL, 2400, 0"},
+{id:"letterMrs",folder:"Documents",name:"Christmas_dinner.txt",type:"Text document",modified:"22 Dec · 14:10",size:"1 KB",text:"Dinner with Mrs Claus at 19:00 on 23 December.\nRemember: scarf, gloves, hot chocolate, and absolutely no more checking the toy list at dinner!"},
+{id:"log",folder:"System logs",name:"workshop_activity.log",type:"System log",modified:"23 Dec · 18:20",size:"4 KB",text:"WORKSHOP SYSTEM ACTIVITY — 23 DECEMBER UTC\n18:00  LOGIN        account=SANTA  status=success\n18:12  FILE_EXPORT  account=SANTA  file=delivery_map.pdf\n18:20  DEVICE_EVENT  device=Santa_phone  status=disconnected\n\nAccount records show which account was used, not who physically used it."},
+{id:"market",folder:"Pictures",name:"Christmas_market.jpg",type:"JPEG image",modified:"10 Dec · 18:35",size:"2.4 MB",photo:0,desc:"Santa and the Grinch smiling together at the Christmas market.",captured:"10 December · 18:35 UTC",device:"EL-02"},
+{id:"cocoa",folder:"Pictures",name:"Cocoa_with_Mrs_Claus.jpg",type:"JPEG image",modified:"21 Dec · 19:10",size:"1.8 MB",photo:1,desc:"Santa and Mrs Claus enjoying hot chocolate.",captured:"21 December · 19:10 UTC",device:"SANTA"},
+{id:"calves",folder:"Pictures",name:"Reindeer_nursery.jpg",type:"JPEG image",modified:"23 Dec · 16:56",size:"2.1 MB",photo:2,desc:"Two young reindeer in the snowy stable.",captured:"23 December · 16:56 UTC",device:"EL-02"},
+{id:"elves",folder:"Pictures",name:"Wrapping_team.jpg",type:"JPEG image",modified:"23 Dec · 16:45",size:"2.8 MB",photo:3,desc:"The elves wrapping presents in the workshop.",captured:"23 December · 16:45 UTC",device:"EL-02"},
+{id:"sleigh",folder:"Pictures",name:"Sleigh_open_day.jpg",type:"JPEG image",modified:"14 Dec · 12:20",size:"2.6 MB",photo:4,desc:"Santa shaking hands with the Grinch beside the sleigh.",captured:"14 December · 12:20 UTC",device:"EL-02"},
+{id:"village",folder:"Pictures",name:"North_Pole_lights.jpg",type:"JPEG image",modified:"22 Dec · 20:18",size:"3.1 MB",photo:5,desc:"The Christmas tree and Northern Lights in the village square.",captured:"22 December · 20:18 UTC",device:"SANTA"},
+{id:"tracker",folder:"Recycle Bin",name:"route_backup.txt",type:"Text document",modified:"23 Dec · 18:12",deleted:"23 Dec · 18:13",original:"Documents / Vehicle tracking",size:"2 KB",text:"NORTH POLE VEHICLE TRACKING — ROUTE BACKUP\nBackup date: 23 December, 18:12 UTC\nVehicle: Workshop transport van\nTracker ID: TR-07\nStatus at backup: active\nTracking service: North Pole Fleet\nUse the tracker ID to query later location records.\n\nThis backup identifies the tracker. It does not establish who was driving or where Santa is now."},
+{id:"angry",folder:"Recycle Bin",name:"scan_0047.png",type:"PNG image",modified:"23 Dec · 15:45",deleted:"23 Dec · 15:51",original:"Pictures / Scans",size:"820 KB",letter:"YOU HAVE RUINED EVERYTHING. CHRISTMAS SHOULD BE CANCELLED. YOU WILL REGRET THIS.",desc:"Scanned anonymous letter made from cut-out newspaper lettering. No signature. No verified sender."},
+{id:"order1",folder:"Recycle Bin",name:"Order_10472.pdf",type:"PDF receipt",modified:"20 Dec · 11:15",deleted:"23 Dec · 14:05",original:"Downloads",size:"54 KB",merchant:"North Pole Online",order:"NP-10472",date:"20 December · 11:15 UTC",receipt:[["Red woollen socks","2","£12.00"],["Gingerbread gift tin","1","£8.50"],["Gift wrap","1","£3.00"]],total:"£23.50",delivery:"Delivered to Santa’s workshop on 22 December."},
+{id:"order2",folder:"Recycle Bin",name:"Order_10518.pdf",type:"PDF receipt",modified:"22 Dec · 13:20",deleted:"23 Dec · 14:07",original:"Downloads",size:"61 KB",merchant:"Festive Finds",order:"FF-10518",date:"22 December · 13:20 UTC",receipt:[["Snowflake mug","1","£9.99"],["Reindeer treats","2","£7.00"],["Christmas ribbon","1","£4.50"]],total:"£21.49",delivery:"Delivered to the workshop reception on 23 December."}
+];
+const folders=[["Documents","📁"],["Pictures","🖼"],["System logs","📋"],["Recycle Bin","🗑"],["Recovered copies","📂"]];
+const questions=[
+{key:"letter",q:"What does the anonymous angry letter establish?",opts:[["","Choose an interpretation"],["lead","It is a possible lead, but the sender and connection to the disappearance are unverified."],["guilty","It proves the Grinch kidnapped Santa."],["ignore","It must be ignored because it was deleted."]],answer:"lead"},
+{key:"photo",q:"What do the two older photos of Santa and the Grinch show?",opts:[["","Choose an interpretation"],["guilty","They prove the Grinch was there when Santa disappeared."],["context","They show previous contact, not what happened on 23 December."],["innocent","They prove the Grinch could not be involved."]],answer:"context"},
+{key:"receipts",q:"How should you treat the two shopping receipts?",opts:[["","Choose an interpretation"],["relevant","They prove the purchases were used in the disappearance."],["irrelevant","They appear to be ordinary purchases with no established link to the case."],["erase","Delete them again from the original computer."]],answer:"irrelevant"},
+{key:"account",q:"What does the 18:12 delivery map export prove?",opts:[["","Choose an interpretation"],["person","Santa personally exported the map."],["account","The SANTA account exported it; the person using it is not established."],["unknown","The Grinch definitely exported the map."]],answer:"account"}
+];
+function el(tag,cls,txt){const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a}
+function button(parent,label,fn,cls){const b=el("button",cls,label);b.type="button";b.onclick=fn;parent.append(b);return b}
+function computer(){
+const c=$("challenge"),cases=caseState();const nav=c.querySelector(".casebar");c.replaceChildren();if(nav)c.append(nav);
+c.append(el("p","case-tag","CLASSIFIED · CASE FILE 03"),el("h2",null,"Investigate Santa’s computer"),el("p",null,"Examine a forensic copy of Santa’s laptop. Recover deleted files, search his folders and decide which information could genuinely help the investigation."));
+const p=S.computerCaseV1||(S.computerCaseV1={seen:[],visited:[],recovered:[],selected:[],answers:{},phase:"review",attempts:0,hint:false});
+for(const k of ["seen","visited","recovered","selected"])if(!Array.isArray(p[k]))p[k]=[];
+p.answers=p.answers||{};
+let folder=null,opened=null,sourceFolder=null;
+const persist=()=>localStorage.setItem(key,JSON.stringify(S));
+const allDeleted=files.filter(f=>f.deleted);
+const allReviewed=()=>files.every(f=>p.seen.includes(f.id))&&allDeleted.every(f=>p.recovered.includes(f.id));
+const collectMode=()=>p.phase==="collect";
+const locked=()=>!!cases[2];
+const layout=el("div","pc-layout"),pc=el("div","forensic-computer"),side=el("div","pc-side");c.append(layout);layout.append(pc,side);
+const top=el("div","pc-top");top.append(el("span",null,"NORTH POLE FORENSIC WORKSTATION"),el("span",null,"READ-ONLY IMAGE · 23 DEC · UTC"));pc.append(top);
+const desktop=el("div","pc-desktop"),icons=el("div","pc-icons"),win=el("div","pc-window"),home=el("div","pc-home"),taskbar=el("div","pc-taskbar");pc.append(desktop);desktop.append(icons,home,win,taskbar);
+home.append(el("h3",null,"Santa’s laptop"),el("p",null,"Double-clicking is not required. Select a desktop folder to open it."));
+taskbar.append(el("b",null,"▦  Santa’s desktop"),el("span",null,"18:20 · 23/12 · Forensic copy"));
+const titlebar=el("div","pc-titlebar"),windowTitle=el("span"),addr=el("div","pc-address"),body=el("div","pc-files"),sidebar=el("div","pc-sidebar"),main=el("div","pc-main");win.append(titlebar,addr,body);body.append(sidebar,main);titlebar.append(windowTitle);button(titlebar,"×",()=>{folder=null;opened=null;renderWindow()},"");win.hidden=true;
+for(const [name,icon] of folders){let b=button(icons,"",()=>openFolder(name),"pc-icon");b.append(el("span",null,icon),document.createTextNode(name));button(sidebar,icon+" "+name,()=>openFolder(name))}
+const phase=el("p","pc-phase"),head=el("h3"),instruction=el("p"),check=el("div","pc-checks"),feedback=el("p","pc-feedback");feedback.setAttribute("aria-live","polite");side.append(phase,head,instruction,check);
+const begin=button(side,"ALL FILES REVIEWED — COLLECT EVIDENCE →",()=>{if(!allReviewed())return;p.phase="collect";persist();opened=null;openFolder("Documents");say("Reopen the files. Add two strong digital clues to your evidence bag.");},"mission-next");
+const bag=el("div","pc-evidence"),qbox=el("div","pc-questions");side.append(bag,qbox,feedback);
+const submit=button(side,"SUBMIT COMPUTER EVIDENCE",submitCase,"mission-next");
+button(side,"Help me",()=>{if(!locked()){p.hint=true;persist()}say(collectMode()?"Look for the system log showing the map export and a recovered file identifying the vehicle tracker. Treat uncertain leads separately.":"Open each folder, including the Recycle Bin. Recover deleted files to the working copy before opening them. You can use the review checklist to see what remains.");});
+button(side,"Read instructions aloud",()=>speak(instruction.textContent));
+const notes=el("details","pc-evidence");notes.append(el("summary",null,"Computer evidence notebook"));const noteBody=el("div");notes.append(noteBody);side.append(notes);
+const route=el("div","mission-route");c.append(route);button(route,"← Santa’s phone",()=>goCase(1));route.append(el("strong",null,"Next case: Photograph metadata"));const next=button(route,locked()?"NEXT: ANALYSE PHOTOGRAPH METADATA →":"Skip to photograph metadata →",()=>goCase(3),"mission-next");
+function say(t,cl=""){feedback.textContent=t;feedback.className="pc-feedback "+cl}
+function openFolder(name){folder=name;opened=null;sourceFolder=name;if(!p.visited.includes(name)){p.visited.push(name);persist()}renderWindow();update()}
+function photo(f,large=false){const d=el("div","pc-photo-tile"+(large?" pc-photo-large":""));d.style.backgroundPosition=(f.photo%3)*50+"% "+Math.floor(f.photo/3)*100+"%";d.setAttribute("role","img");d.setAttribute("aria-label",f.desc);if(window.santaAlbumFallback)d.style.backgroundImage='url("santa-photo-album.webp"),url("'+window.santaAlbumFallback+'")';return d}
+function listFiles(name){return name==="Recovered copies"?files.filter(f=>p.recovered.includes(f.id)):files.filter(f=>f.folder===name)}
+function openFile(f){if(f.deleted&&!p.recovered.includes(f.id)){opened=f.id;renderWindow();return}if(!p.seen.includes(f.id)){p.seen.push(f.id);persist()}opened=f.id;renderWindow();update()}
+function recover(f){if(!p.recovered.includes(f.id)){p.recovered.push(f.id);persist()}say("Recovered a copy of "+f.name+". The original deleted entry has not been changed.","good");openFile(f)}
+function toggleFile(f){if(!collectMode()||locked()||!p.seen.includes(f.id))return;if(p.selected.includes(f.id))p.selected=p.selected.filter(x=>x!==f.id);else if(p.selected.length>=2){say("Your evidence bag contains two files. Remove one before collecting another.");return}else p.selected.push(f.id);persist();renderWindow();update()}
+function iconFor(f){return f.photo!==undefined||f.letter?"🖼":f.receipt||f.type.includes("PDF")?"📄":f.type.includes("CSV")?"▦":"📃"}
+function renderWindow(){
+win.hidden=!folder;home.hidden=!!folder;sidebar.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",folders[i][0]===folder));if(!folder)return;
+windowTitle.textContent=opened?"File viewer — "+files.find(f=>f.id===opened).name:"File Explorer — "+folder;addr.textContent="This PC  ›  Santa  ›  "+folder+(opened?"  ›  "+files.find(f=>f.id===opened).name:"");main.replaceChildren();
+if(opened){const f=files.find(x=>x.id===opened);button(main,"← Back to "+folder,()=>{opened=null;renderWindow()},"pc-action");main.append(el("h3",null,f.name));const meta=el("div","pc-preview-meta");meta.textContent=f.type+" · "+f.size+" · Modified: "+f.modified+(f.deleted?" · Deleted: "+f.deleted+" · Original folder: "+f.original:"");main.append(meta);
+if(f.deleted&&!p.recovered.includes(f.id)){main.append(el("p",null,"This file is in the Recycle Bin. Recover a copy into your forensic working area to inspect it. Never restore or edit the original device."));button(main,"Recover file to working copy",()=>recover(f),"pc-action");return}
+const content=el("div","pc-preview-content");main.append(content);
+if(f.photo!==undefined){content.append(photo(f,true),el("p",null,f.desc),el("p",null,"Captured: "+f.captured+" · Device: "+f.device))}
+else if(f.letter){const paper=el("div","pc-ransom");paper.setAttribute("aria-label",f.letter);f.letter.split(" ").forEach((word,j)=>{let w=el("span","word");Array.from(word).forEach((ch,i)=>{let a=el("span","letter",ch),k=(j*17+i*7)%11;a.style.transform="rotate("+((k-5)*1.7)+"deg)";a.style.fontFamily=["Georgia, serif","Arial Black, sans-serif","Times New Roman, serif","Courier New, monospace"][k%4];a.style.background=["#fff9eb","#e8dfc8","#cdd9e2","#f1e0a5"][k%4];if(k===7){a.style.background="#222";a.style.color="#fff"}w.append(a)});paper.append(w)});content.append(paper,el("p",null,f.desc))}
+else if(f.receipt){let r=el("div","pc-receipt");r.append(el("div","merchant",f.merchant),el("p",null,"Order "+f.order+" · Paid"),el("p",null,"Order date: "+f.date));let t=el("table","pc-table"),th=el("tr");["Item","Qty","Price"].forEach(x=>th.append(el("th",null,x)));t.append(th);f.receipt.forEach(row=>{let tr=el("tr");row.forEach(x=>tr.append(el("td",null,x)));t.append(tr)});r.append(t,el("p","receipt-total","Total paid: "+f.total),el("p",null,f.delivery));content.append(r)}
+else content.append(el("pre",null,f.text));
+if(f.deleted)main.append(el("p",null,"✓ Recovered forensic copy available. Original evidence remains unchanged."));
+if(collectMode()&&!locked())button(main,p.selected.includes(f.id)?"Remove from evidence bag":"Add to evidence bag",()=>toggleFile(f),"pc-action collect");
+return}
+main.append(el("h3",null,folder),el("p",null,folder==="Recycle Bin"?"Deleted files remain available for recovery. Open a file to recover a working copy.":folder==="Recovered copies"?"Files recovered from the Recycle Bin appear here.":"Open each file to examine its contents and metadata."));
+const fs=listFiles(folder);if(!fs.length){main.append(el("p",null,"No recovered files yet."));return}
+if(folder==="Pictures"){const grid=el("div","pc-album");for(const f of fs){let b=button(grid,"",()=>openFile(f),"pc-photo-file");b.append(photo(f),el("span",null,f.name),el("small","pc-file-status",p.seen.includes(f.id)?" ✓ Reviewed":""))}main.append(grid)}
+else {const table=el("table","pc-table"),tr=el("tr");["Name",folder==="Recycle Bin"?"Date deleted":"Date modified","Status"].forEach(x=>tr.append(el("th",null,x)));table.append(tr);for(const f of fs){let row=el("tr"),name=el("td"),b=button(name,"",()=>openFile(f),"pc-file");b.append(el("span",null,iconFor(f)),document.createTextNode(f.name));row.append(name,el("td",null,folder==="Recycle Bin"?f.deleted:f.modified),el("td","pc-file-status",(p.selected.includes(f.id)?"Collected · ":"")+(p.seen.includes(f.id)?"Reviewed":p.recovered.includes(f.id)?"Recovered":f.deleted?"Deleted":"Not reviewed")));table.append(row)}main.append(table)}
+}
+function update(){
+const mode=collectMode(),done=allReviewed();phase.textContent=mode?"STAGE 2 · EVIDENCE ANALYSIS":"STAGE 1 · FORENSIC EXPLORATION";
+head.textContent=mode?"Collect and evaluate evidence":"Search Santa’s computer";
+instruction.textContent=mode?"Return to the folders and collect two files that provide the strongest direct digital clues. Then evaluate the anonymous letter, photographs, receipts and account log below.":"Open every file in Documents, Pictures and System logs. Go to the Recycle Bin and recover each deleted file into a forensic working copy, then inspect it. Look carefully for relevant clues and misleading information.";
+check.replaceChildren();
+for(const name of ["Documents","Pictures","System logs","Recycle Bin"]){const fs=files.filter(f=>f.folder===name),n=fs.filter(f=>p.seen.includes(f.id)).length;check.append(el("div",n===fs.length?"done":"", (n===fs.length?"✓ ":"○ ")+name+" — "+n+"/"+fs.length+" reviewed"))}
+check.append(el("div",p.recovered.length===allDeleted.length?"done":"","Deleted files recovered: "+p.recovered.length+"/"+allDeleted.length));
+begin.hidden=!done||mode||locked();bag.hidden=!mode;qbox.hidden=!mode;submit.hidden=!mode;bag.replaceChildren();
+if(mode){bag.append(el("strong",null,"File evidence bag · "+p.selected.length+"/2"));for(let i=0;i<2;i++){const f=files.find(x=>x.id===p.selected[i]);let row=el("p",null,f?f.name:"Empty — reopen a file to collect it.");bag.append(row);if(f&&!locked())button(bag,"Remove "+f.name,()=>toggleFile(f))}}
+qbox.replaceChildren();if(mode){qbox.append(el("h3",null,"Evaluate your findings"));for(const q of questions){let l=el("label",null,q.q),sel=el("select");for(const [v,label] of q.opts){const o=el("option",null,label);o.value=v;sel.append(o)}sel.value=p.answers[q.key]||"";sel.disabled=locked();sel.onchange=()=>{p.answers[q.key]=sel.value;persist();submit.disabled=p.selected.length!==2||questions.some(x=>!p.answers[x.key])||locked()};l.append(sel);qbox.append(l)}}
+submit.disabled=locked()||p.selected.length!==2||questions.some(x=>!p.answers[x.key]);submit.textContent=locked()?"COMPUTER EVIDENCE VERIFIED ✓":"SUBMIT COMPUTER EVIDENCE";
+noteBody.replaceChildren(el("p",null,"Files reviewed: "+p.seen.length+" / "+files.length),el("p",null,"Recovered copies: "+p.recovered.length+" / "+allDeleted.length));if(p.verified)noteBody.append(el("p",null,"Verified findings: SANTA account exported delivery_map.pdf at 18:12 UTC; route backup identifies vehicle tracker TR-07. Anonymous letter is an unverified lead. Earlier photographs show prior contact only; receipts are not linked to the disappearance."));
+if(locked()){next.textContent="NEXT: ANALYSE PHOTOGRAPH METADATA →";if(!p.verified)say("This case was completed previously. You can still review the computer files or continue.","good")}
+}
+function submitCase(){if(locked()||!allReviewed()||!collectMode())return;p.attempts++;const filesCorrect=p.selected.length===2&&p.selected.includes("log")&&p.selected.includes("tracker"),answersCorrect=questions.every(q=>p.answers[q.key]===q.answer);if(!filesCorrect||!answersCorrect){persist();say(!filesCorrect?"Review your two chosen files. Which ones give a specific system event and a tracker identifier?":"Your files are useful, but one or more interpretations need checking. Think about what each item actually establishes.","bad");return}const pts=p.hint?25:p.attempts===1?100:p.attempts===2?75:50;cases[2]=true;S.done[2]=Math.max(S.done[2]||0,pts);p.verified=true;save();$("score").textContent=S.id+" • "+total()+" points • "+Object.keys(cases).length+"/8 case files";$("progress").value=Object.keys(cases).length;say("Evidence verified! +"+pts+" points. You identified the 18:12 map export and tracker TR-07, and separated uncertain leads from established facts.","good");update();renderWindow();for(let i=0;i<24;i++){const star=el("span",null,"✦");star.style.cssText="position:fixed;pointer-events:none;z-index:99;color:#ffe36a;left:"+Math.random()*100+"%;top:"+Math.random()*100+"%;font-size:24px";document.body.append(star);setTimeout(()=>star.remove(),900)}}
+renderWindow();update();
+}
+render=function(){prior();if(caseIndex===2)computer()};
+})();
