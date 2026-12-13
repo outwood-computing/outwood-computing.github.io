@@ -28,6 +28,7 @@ function tracker(){
 const c=shell(4,"Track the vehicle","Find the van’s last known location. Does it match the photo evidence?");
 const p=S.trackerCaseV2||(S.trackerCaseV2={id:"",loaded:false,shown:0,grid:"",answer:"",hint:false,attempts:0});
 const done=()=>!!caseState()[4];
+if(done()){p.id="TR-07";p.loaded=true;p.shown=records.length;p.grid="D4";p.answer="yes";}
 let timer=null;
 const top=el("div","route-facts");c.append(top);for(const [label,value] of [["FROM THE COMPUTER","Tracker ID: TR-07"],["FROM THE PHOTO","Location: North Cave"],["MISSION","Check the last signal"]]){const f=el("div","route-fact");f.append(el("small",null,label),el("strong",null,value));top.append(f)}
 const layout=el("div","route-layout"),left=el("div","route-panel"),side=el("div","route-panel");c.append(layout);layout.append(left,side);
@@ -54,7 +55,7 @@ btn(side,"Help me",()=>{if(!done()){p.hint=true;persist()}say(!p.loaded?"Enter T
 btn(side,"Read instructions aloud",()=>speak("Load the recovered tracker ID. Watch all three signals. Click the final grid square. Decide whether it matches the photo."));
 side.append(feedback);const conclusion=el("div","route-fact");side.append(conclusion);route(c,4);
 function say(t,cl=""){feedback.className="route-feedback "+cl;feedback.textContent=t}
-function step(){clearTimeout(timer);if(!map.isConnected||caseIndex!==4)return;if(p.shown>=records.length){timer=null;draw();return}timer=setTimeout(()=>{timer=null;if(!map.isConnected||caseIndex!==4)return;p.shown++;persist();draw();step()},p.shown===0?500:2100)}
+function step(){clearTimeout(timer);if(!map.isConnected||caseIndex!==4)return;if(p.shown>=records.length){timer=null;draw();return}timer=setTimeout(()=>{timer=null;if(!map.isConnected||caseIndex!==4)return;p.shown++;persist();draw();step()},p.shown===0?500:2100);pause.disabled=false}
 function draw(){
  replay.disabled=!p.loaded;pause.disabled=!timer;nextPing.disabled=!p.loaded||p.shown>=records.length;input.disabled=done()||p.loaded;load.disabled=done()||p.loaded;
  const visible=p.loaded?records.slice(0,p.shown):[];
@@ -89,8 +90,8 @@ function timeline(){
  function place(id,i){if(done()||!events.some(e=>e.id===id)||i<0||i>7)return;const previous=p.slots.indexOf(id),old=p.slots[i];if(previous>=0)p.slots[previous]=old===id?null:old;p.slots[i]=id;active=null;persist();status.textContent="";draw()}
  function returnCard(i){if(done())return;p.slots[i]=null;active=null;persist();draw()}
  function draw(){
- cards.replaceChildren();bankInfo.textContent=(8-p.slots.filter(Boolean).length)+" evidence cards remaining";
- for(const event of events.filter(e=>!p.slots.includes(e.id))){const b=btn(cards,"",()=>{if(done())return;active=active===event.id?null:event.id;draw()},"timeline-card"+(active===event.id?" active":""));b.draggable=!done();b.ondragstart=e=>{e.dataTransfer.setData("text/plain",event.id);e.dataTransfer.effectAllowed="move"};b.setAttribute("aria-pressed",String(active===event.id));b.append(evidenceVisual(event),el("strong",null,event.title),el("small",null,event.source),el("span","timeline-time",event.time+" UTC"))}
+ cards.replaceChildren();bankInfo.textContent=active?"Selected: "+events.find(e=>e.id===active).title+" — click a numbered slot.":(8-p.slots.filter(Boolean).length)+" evidence cards remaining";
+ for(const event of events.filter(e=>!p.slots.includes(e.id))){const b=btn(cards,"",()=>{if(done())return;active=active===event.id?null:event.id;draw()},"timeline-card"+(active===event.id?" active":""));b.draggable=!done();b.ondragstart=e=>{e.dataTransfer.setData("text/plain",event.id);e.dataTransfer.effectAllowed="move"};b.setAttribute("aria-pressed",String(active===event.id));b.append(evidenceVisual(event),el("strong",null,event.title),el("small",null,event.source),el("span","timeline-time",event.time+" UTC"));b.title=event.detail}
  if(!cards.children.length)cards.append(el("p",null,"All evidence is on the board."));
  slots.replaceChildren();p.slots.forEach((id,i)=>{const event=events.find(e=>e.id===id),slot=el("div","timeline-slot"+(event?" filled":""));slot.ondragover=e=>{if(!done())e.preventDefault()};slot.ondrop=e=>{e.preventDefault();place(e.dataTransfer.getData("text/plain"),i)};
  slot.append(el("span","timeline-number",String(i+1)));const b=btn(slot,event?"":"Place event here",()=>{if(active)place(active,i);else if(event&&!done()){active=event.id;draw()}},"timeline-target"+(active&&id===active?" active":""));b.disabled=done();if(event){b.append(el("strong",null,event.time+" · "+event.title),el("small",null,event.source));b.draggable=!done();b.ondragstart=e=>{e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move"};const remove=btn(slot,"×",()=>returnCard(i),"timeline-remove");remove.disabled=done();remove.setAttribute("aria-label","Return "+event.title+" to evidence desk")}else b.setAttribute("aria-label","Place selected event in position "+(i+1));slots.append(slot)});
