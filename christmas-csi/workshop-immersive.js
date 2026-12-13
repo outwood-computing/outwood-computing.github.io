@@ -70,6 +70,16 @@ body:has(#northScene) main{max-width:1600px}
 #northScene .nload{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);max-width:75%;text-align:center}
 #northScene .nload[hidden]{display:none}
 @media(max-width:800px){#northScene{min-height:700px;height:85vh}#northScene .nheader{grid-template-columns:1fr auto}#northScene .nbrand{display:none}#northScene .nbrief{top:105px;width:180px}#northScene .nnotice{bottom:180px;font-size:13px}#northScene .nfeedback{bottom:205px;right:10px;max-width:60%}#northScene .nlist{inset:100px 12px 205px 12px}#northScene .nbottom{gap:6px}#northScene .nzoom{top:35%}}
+
+#northScene .ninspect.cctv-open{width:min(760px,92%);max-height:88%;overflow:auto;padding:15px}
+#northScene .cctv-console{background:#080d12;border:1px solid #50616b;padding:9px;border-radius:9px;margin:12px 0;color:#d5e6ec}
+#northScene .cctv-console canvas{position:static;width:100%;height:auto;aspect-ratio:16/9;cursor:default;border:1px solid #56656e;display:block;touch-action:auto}
+#northScene .cctv-console .cctv-top,#northScene .cctv-console .cctv-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#northScene .cctv-console .cctv-top{font:700 12px monospace;letter-spacing:1px;padding:6px 0;color:#a0c6ca}
+#northScene .cctv-console .cctv-controls{margin-top:8px}
+#northScene .cctv-console input[type=range]{width:100%;accent-color:#ffc75a;padding:0;margin:9px 0;cursor:pointer}
+#northScene .cctv-console .cctv-readout{font:13px monospace;color:#e4cda2}
+#northScene .cctv-console p{font-size:13px;margin:8px 0}
 `;document.head.append(css);
 function node(tag,cl,html){let n=document.createElement(tag);if(cl)n.className=cl;if(html!==undefined)n.innerHTML=html;return n}
 function makeButton(parent,label,action,cl){let b=node("button",cl);b.type="button";b.textContent=label;b.onclick=action;parent.append(b);return b}
@@ -102,7 +112,56 @@ count.querySelector("strong").textContent=picked.size;
 slots.replaceChildren();let arr=[...picked];for(let j=0;j<Math.max(5,arr.length);j++){let n=arr[j],b=makeButton(slots,n===undefined?"—":objects[n].icon,()=>{if(n!==undefined)openObject(n)}, "nslot"+(n!==undefined?" filled":""));b.disabled=n===undefined;b.title=n===undefined?"Empty evidence slot":objects[n].name}
 buttons.forEach((b,i)=>b.classList.toggle("collected",picked.has(i)));
 }
-function openObject(i){selected=i;if(!state.seen.includes(i)){state.seen.push(i);store()}let o=objects[i];inspect.hidden=false;inspect.replaceChildren();let h=node("h3");h.textContent=o.icon+" "+o.name;let p=node("p");p.textContent=o.detail;inspect.append(h,p);let a=node("div","nactions");inspect.append(a);makeButton(a,picked.has(i)?"Remove from bag":"+ Collect",()=>{if(picked.has(i))picked.delete(i);else picked.add(i);store();update();inspect.hidden=true;say(picked.has(i)?"Evidence bag updated: "+o.name:"Removed: "+o.name)},"ncollect");makeButton(a,"× Leave",()=>{inspect.hidden=true;selected=-1},"nleave")}
+
+function cctvPlayback(){
+  const wrap=node("div","cctv-console");inspect.append(wrap);
+  const top=node("div","cctv-top","<span>● ARCHIVE / CAM 03</span><span>24 DEC · WORKSHOP ENTRANCE · UTC</span>");wrap.append(top);
+  const screen=node("canvas");screen.width=960;screen.height=540;screen.setAttribute("aria-label","Simulated CCTV recording of the workshop entrance");wrap.append(screen);
+  const g=screen.getContext("2d");const slider=document.createElement("input");slider.type="range";slider.min=0;slider.max=18;slider.step=.1;slider.value=0;slider.setAttribute("aria-label","CCTV recording playback position");wrap.append(slider);
+  const controls=node("div","cctv-controls");wrap.append(controls);
+  const readout=node("span","cctv-readout");controls.append(readout);
+  let t=0,playing=true,last=0,frame=0;
+  const toggle=makeButton(controls,"Pause",()=>{playing=!playing;last=0;toggle.textContent=playing?"Pause":"Play";if(playing&&t>=18){t=0;paint()}});
+  makeButton(controls,"↶ Replay",()=>{t=0;last=0;playing=true;toggle.textContent="Pause";paint()});
+  makeButton(controls,"− 1s",()=>{t=Math.max(0,t-1);paint()});
+  makeButton(controls,"+ 1s",()=>{t=Math.min(18,t+1);paint()});
+  const prompt=node("p",null,"Review the recording. What can you observe, and at what time? A camera image alone does not establish a person's identity.");wrap.append(prompt);
+  const record=node("div","cctv-controls");wrap.append(record);
+  const observation=document.createElement("input");observation.type="text";observation.maxLength=180;observation.placeholder="Your observation";observation.setAttribute("aria-label","CCTV observation");observation.style.cssText="flex:1;min-width:160px;font:14px system-ui;background:#18232c;color:white;padding:9px;border:1px solid #63747d;border-radius:5px";record.append(observation);
+  const note=node("p");wrap.append(note);
+  function timeAt(v){let total=18*3600+14*60+54+Math.floor(v);return [Math.floor(total/3600),Math.floor(total/60)%60,total%60].map(x=>String(x).padStart(2,"0")).join(":")}
+  function showNote(){note.textContent=state.cctvNote?"Notebook: "+state.cctvNote.time+" UTC — "+state.cctvNote.text:"No CCTV observation recorded yet."}
+  showNote();
+  makeButton(record,"Record observation",()=>{if(!observation.value.trim()){note.textContent="Enter what you observed first.";return}state.cctvNote={time:timeAt(t),text:observation.value.trim()};store();showNote()});
+  slider.oninput=()=>{playing=false;toggle.textContent="Play";t=Number(slider.value);paint()};
+  function silhouette(x,y,scale,step,alpha){g.save();g.translate(x,y);g.scale(scale,scale);g.globalAlpha=alpha;
+    g.fillStyle="rgba(0,0,0,.4)";g.beginPath();g.ellipse(0,8,28,8,0,0,Math.PI*2);g.fill();
+    g.strokeStyle="#17291e";g.lineWidth=15;g.lineCap="round";
+    for(let k of [-1,1]){let a=Math.sin(step+k*Math.PI/2)*11;g.beginPath();g.moveTo(k*11,-57);g.lineTo(k*12+a,-31);g.lineTo(k*14-a,-4);g.stroke()}
+    let coat=g.createLinearGradient(-32,0,30,0);coat.addColorStop(0,"#12271a");coat.addColorStop(.45,"#3d6530");coat.addColorStop(1,"#172c1c");
+    g.fillStyle=coat;g.beginPath();g.moveTo(-18,-125);g.quadraticCurveTo(-35,-112,-34,-88);g.lineTo(-25,-53);g.quadraticCurveTo(0,-45,27,-54);g.lineTo(32,-94);g.quadraticCurveTo(28,-119,15,-125);g.closePath();g.fill();
+    g.strokeStyle="#29472a";g.lineWidth=12;g.beginPath();g.moveTo(-23,-111);g.lineTo(-34,-83);g.lineTo(-20+Math.sin(step)*10,-65);g.moveTo(24,-111);g.lineTo(36,-83);g.lineTo(21-Math.sin(step)*10,-63);g.stroke();
+    g.fillStyle="#1a311b";g.beginPath();g.ellipse(0,-137,22,25,-.13,0,Math.PI*2);g.fill();g.fillStyle="#55743c";g.beginPath();g.ellipse(-2,-139,13,17,-.2,0,Math.PI*2);g.fill();
+    g.fillStyle="#344c28";g.beginPath();g.moveTo(-18,-153);g.lineTo(-11,-168);g.lineTo(1,-157);g.lineTo(10,-168);g.lineTo(18,-151);g.closePath();g.fill();g.restore()}
+  function paint(){
+    const W=screen.width,H=screen.height;
+    g.fillStyle="#182120";g.fillRect(0,0,W,H);
+    if(im.complete&&im.naturalWidth){let iw=im.naturalWidth,ih=im.naturalHeight;g.save();g.filter="grayscale(70%) brightness(52%) contrast(120%)";g.drawImage(im,iw*.30,ih*.28,iw*.42,ih*.49,0,0,W,H);g.restore()}
+    if(t>=5.8&&t<=13.2){let q=(t-5.8)/7.4;let x=650-230*q,y=371-10*Math.sin(q*Math.PI),fade=Math.min(1,q*8,(1-q)*8);silhouette(x,y,.84, q*27,fade*.85)}
+    g.fillStyle="rgba(64,105,93,.10)";g.fillRect(0,0,W,H);
+    for(let y=0;y<H;y+=4){g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,y,W,1)}
+    let seed=Math.floor(t*12)+17;
+    for(let i=0;i<250;i++){seed=(seed*1664525+1013904223)>>>0;let x=seed%W;seed=(seed*1664525+1013904223)>>>0;let y=seed%H;g.fillStyle=i%2?"rgba(255,255,255,.10)":"rgba(0,0,0,.15)";g.fillRect(x,y,2,1)}
+    let shade=g.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,W*.63);shade.addColorStop(0,"transparent");shade.addColorStop(1,"rgba(0,0,0,.58)");g.fillStyle=shade;g.fillRect(0,0,W,H);
+    g.fillStyle="rgba(0,0,0,.65)";g.fillRect(0,0,W,41);g.fillRect(0,H-34,W,34);
+    g.font="bold 22px monospace";g.fillStyle="#e8eee8";g.fillText("CAM 03  |  WORKSHOP",15,28);g.textAlign="right";g.fillText("24/12  "+timeAt(t)+" UTC",W-15,28);g.textAlign="left";g.font="15px monospace";g.fillText("ARCHIVE PLAYBACK • SIMULATED EVIDENCE",15,H-11);
+    readout.textContent=timeAt(t)+" UTC  |  "+Math.floor(t)+"/18s";slider.value=t;
+  }
+  function loop(now){if(!alive||!wrap.isConnected||inspect.hidden){return}if(playing){if(last)t=Math.min(18,t+Math.min(.15,(now-last)/1000));if(t>=18){playing=false;toggle.textContent="Play"}paint()}last=now;frame=requestAnimationFrame(loop)}
+  paint();frame=requestAnimationFrame(loop);
+}
+
+function openObject(i){selected=i;if(!state.seen.includes(i)){state.seen.push(i);store()}let o=objects[i];inspect.hidden=false;inspect.classList.toggle("cctv-open",o.name==="CCTV system");inspect.replaceChildren();let h=node("h3");h.textContent=o.icon+" "+o.name;let p=node("p");p.textContent=o.detail;inspect.append(h,p);if(o.name==="CCTV system")cctvPlayback();let a=node("div","nactions");inspect.append(a);makeButton(a,picked.has(i)?"Remove from bag":"+ Collect",()=>{if(picked.has(i))picked.delete(i);else picked.add(i);store();update();inspect.hidden=true;say(picked.has(i)?"Evidence bag updated: "+o.name:"Removed: "+o.name)},"ncollect");makeButton(a,"× Leave",()=>{inspect.hidden=true;selected=-1},"nleave")}
 const buttons=objects.map((o,i)=>{let b=node("button","nspot");b.type="button";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>';b.setAttribute("aria-label","Inspect "+o.name);b.onclick=()=>openObject(i);spots.append(b);return b});
 makeButton(actions,"Inspect",()=>{if(selected>=0)openObject(selected);else say("Click a glowing magnifying glass to inspect an object.")});
 makeButton(actions,"+ Collect",()=>{if(selected<0){say("Inspect an object first.");return}picked.add(selected);store();update();inspect.hidden=true;say("Evidence bag updated: "+objects[selected].name)},"ncollect");
@@ -135,7 +194,7 @@ im.onload=()=>{if(!alive)return;try{initGL()}catch(e){initFlat()}ready=true;load
 im.onerror=()=>{if(!alive)return;load.textContent="The workshop panorama could not load. Use the accessible object list to continue, or ask your teacher to check the image upload.";say("Panorama image unavailable. Other investigation stages remain available.","bad")};
 im.src=new URL("workshop-360.jpg",document.baseURI).href;
 if(caseState()[0])say("This case file is complete. You can review your evidence or continue.","good");
-let nav=node("div");nav.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";c.append(nav);makeButton(nav,"Next: Santa’s phone",()=>goCase(1));makeButton(nav,"Read briefing aloud",()=>speak("Santa is missing. Search the workshop and secure digital evidence. Inspect objects before collecting them."));makeButton(nav,"Evidence notebook",()=>{alert([...picked].map(i=>objects[i].name+": "+objects[i].detail).join("\n\n")||"Evidence bag is empty.")});return ()=>{alive=false;observer.disconnect();if(gl){gl.getExtension("WEBGL_lose_context")?.loseContext()}c.classList.remove("north-active")};
+let nav=node("div");nav.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";c.append(nav);makeButton(nav,"Next: Santa’s phone",()=>goCase(1));makeButton(nav,"Read briefing aloud",()=>speak("Santa is missing. Search the workshop and secure digital evidence. Inspect objects before collecting them."));makeButton(nav,"Evidence notebook",()=>{alert(([...picked].map(i=>objects[i].name+": "+objects[i].detail).join("\n\n")||"Evidence bag is empty.")+(state.cctvNote?"\n\nCCTV observation: "+state.cctvNote.time+" UTC — "+state.cctvNote.text:""))});return ()=>{alive=false;observer.disconnect();if(gl){gl.getExtension("WEBGL_lose_context")?.loseContext()}c.classList.remove("north-active")};
 }
 render=function(){if(dispose){dispose();dispose=null}previous();if(caseIndex===0)dispose=startScene()};
 })();
