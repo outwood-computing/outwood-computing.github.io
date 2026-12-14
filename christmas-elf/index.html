@@ -82,8 +82,110 @@ function privacy({body,p,success,fail,done}){
  steps(body,["Review this fictional public elf profile.","Untick any information that should not be public.","Keep the safe, non-identifying details. Then check the profile."]);const lay=E("div","columns"),profile=E("div","profile"),side=E("div","sub");body.append(lay);lay.append(profile,side);profile.append(E("h3",null,"Tinsel · Public profile"),E("p",null,"All details below are fictional. Never enter your real details."));const items=[["Favourite hobby: wrapping presents",true],["Favourite Christmas song",true],["Home address: [hidden]",false],["School password: [hidden]",false],["Personal phone number: [hidden]",false],["Another elf’s photo without permission",false]];p.keep=p.keep||items.map(()=>true);items.forEach(([t],i)=>{const row=E("label","profile-row");const check=E("input");check.type="checkbox";check.checked=p.keep[i];check.disabled=done();check.onchange=()=>{p.keep[i]=check.checked;save()};row.append(E("span",null,t),check);profile.append(row)});side.append(E("h3",null,"Privacy settings"),E("p",null,"Only share what is appropriate. You do not need to publish personal details to enjoy an online community."));choose(side,"What should you do before posting another elf’s photo?",["Ask permission first","Post it immediately","Add their address"],p.permission,v=>{p.permission=v;save()});B(side,"Save safe profile",()=>{if(items.some((x,i)=>p.keep[i]!==x[1])||p.permission!=="Ask permission first"){fail("Check the ticked details and the photo permission question.");return}success("Private information has been protected.")},"primary").disabled=done();
 }
 function sheets({body,p,success,fail,done}){
- steps(body,["Select cell B5, where the total is missing.","Type a formula that adds B2 to B4.","Check the total and correct the delivery status."]);const lay=E("div","columns"),left=E("div","sub"),right=E("div","sub");body.append(lay);lay.append(left,right);left.append(E("div","sheet-bar","North Pole Sheets · Present stock"));p.cell=p.cell||"";p.formula=p.formula||"";const bar=E("div","formula"),coord=E("strong",null,p.cell||"—"),input=E("input");input.value=p.formula;input.placeholder="Type a formula, starting with =";input.setAttribute("aria-label","Formula for selected cell");bar.append(coord,E("span",null,"fx"),input);left.append(bar);const table=E("table","sheet");left.append(table);const values=[["Present","Quantity"],["Teddy bears","25"],["Toy trains","15"],["Puzzle boxes","20"],["TOTAL",p.calculated?"60":"?"]];const head=E("tr");["","A","B"].forEach(t=>head.append(E("th",null,t)));table.append(head);const cells=[];values.forEach((row,y)=>{const tr=E("tr");tr.append(E("th",null,String(y+1)));row.forEach((v,x)=>{const td=E("td"),id=String.fromCharCode(65+x)+(y+1);B(td,v,()=>{p.cell=id;coord.textContent=id;cells.forEach(([k,t])=>t.classList.toggle("cell-active",k===id));input.disabled=done()||id!=="B5";input.focus();save()});cells.push([id,td]);tr.append(td)});table.append(tr)});cells.forEach(([k,t])=>t.classList.toggle("cell-active",k===p.cell));input.disabled=done()||p.cell!=="B5";input.oninput=()=>{p.formula=input.value;save()};const fback=E("p","feedback");left.append(fback);const formulaOK=()=>["=SUM(B2:B4)","=B2+B3+B4"].includes(input.value.toUpperCase().replace(/\s/g,""));B(left,"Apply formula",()=>{if(p.cell!=="B5"||!formulaOK()){fail("Select B5, then use =SUM(B2:B4) or add the three cell references.");return}p.calculated=true;save();cells.find(([k])=>k==="B5")[1].firstChild.textContent="60";fback.className="feedback good";fback.textContent="✓ Formula calculated: 60 presents."},"primary").disabled=done();right.append(E("h3",null,"Dispatch check"),E("p",null,"The sleigh needs 60 presents before it can leave."));choose(right,"What does B3 refer to?",["Column B, row 3","Column 3, row B","All of column B"],p.ref,v=>{p.ref=v;save()});choose(right,"How many presents are ready?",["40","60","65"],p.amount,v=>{p.amount=v;save()});B(right,"Approve present stock",()=>{if(!p.calculated||!formulaOK()||p.ref!=="Column B, row 3"||p.amount!=="60"){fail("Calculate the total in B5 and check both dispatch answers.");return}success("Present stock is ready for dispatch.")},"primary").disabled=done();
+ steps(body,["Select cell B5 and use a formula to calculate the total.","Answer the dispatch check questions.","Complete the three extra spreadsheet tabs below, then approve the factory."]);const lay=E("div","columns"),left=E("div","sub"),right=E("div","sub");body.append(lay);lay.append(left,right);left.append(E("div","sheet-bar","North Pole Sheets · Present stock"));p.cell=p.cell||"";p.formula=p.formula||"";const bar=E("div","formula"),coord=E("strong",null,p.cell||"—"),input=E("input");input.value=p.formula;input.placeholder="Type a formula, starting with =";input.setAttribute("aria-label","Formula for selected cell");bar.append(coord,E("span",null,"fx"),input);left.append(bar);const table=E("table","sheet");left.append(table);const values=[["Present","Quantity"],["Teddy bears","25"],["Toy trains","15"],["Puzzle boxes","20"],["TOTAL",p.calculated?"60":"?"]];const head=E("tr");["","A","B"].forEach(t=>head.append(E("th",null,t)));table.append(head);const cells=[];values.forEach((row,y)=>{const tr=E("tr");tr.append(E("th",null,String(y+1)));row.forEach((v,x)=>{const td=E("td"),id=String.fromCharCode(65+x)+(y+1);B(td,v,()=>{p.cell=id;coord.textContent=id;cells.forEach(([k,t])=>t.classList.toggle("cell-active",k===id));input.disabled=done()||id!=="B5";input.focus();save()});cells.push([id,td]);tr.append(td)});table.append(tr)});cells.forEach(([k,t])=>t.classList.toggle("cell-active",k===p.cell));input.disabled=done()||p.cell!=="B5";input.oninput=()=>{p.formula=input.value;save()};const fback=E("p","feedback");left.append(fback);const formulaOK=()=>["=SUM(B2:B4)","=B2+B3+B4"].includes(input.value.toUpperCase().replace(/\s/g,""));B(left,"Apply formula",()=>{if(p.cell!=="B5"||!formulaOK()){fail("Select B5, then use =SUM(B2:B4) or add the three cell references.");return}p.calculated=true;save();cells.find(([k])=>k==="B5")[1].firstChild.textContent="60";fback.className="feedback good";fback.textContent="✓ Formula calculated: 60 presents."},"primary").disabled=done();right.append(E("h3",null,"Dispatch check"),E("p",null,"The sleigh needs 60 presents before it can leave."));choose(right,"What does B3 refer to?",["Column B, row 3","Column 3, row B","All of column B"],p.ref,v=>{p.ref=v;save()});choose(right,"How many presents are ready?",["40","60","65"],p.amount,v=>{p.amount=v;save()});
+ const more=sheetsPractice(body,p,fail,done);
+ const approval=E("div","sub");body.append(approval);
+ approval.append(E("h3",null,"Final dispatch approval"),E("p",null,"Finish the original stock check and the three new workbook tabs. Then release the presents for delivery."));
+ B(approval,"Approve present stock",()=>{
+   if(!p.calculated||p.ref!=="Column B, row 3"||p.amount!=="60"){fail("Calculate the total in B5 and check both dispatch answers.");return}
+   if(!more.complete()){fail("Finish the six formula cells in New deliveries, Packing station and Present costs.");return}
+   success("Present stock, packing and costs are ready for dispatch.");
+ },"primary").disabled=done();
+
  const ext=E("details","extra");ext.append(E("summary",null,"Year 8 extension · spreadsheet formula"),E("p",null,"The workshop receives 10 more teddy bears. Which formula would calculate the new total using the original total in B5?"));const q=choose(ext,"Choose a formula",["=B5+10","B5+10","=B5-10"],p.extension,v=>{p.extension=v;save()});const x=E("p","feedback");B(ext,"Check extension",()=>{if(q.value==="=B5+10"){S.bonus.sheet=25;save();stats();x.textContent="Correct! 25 bonus points.";x.className="feedback good"}else{x.textContent="Think about adding 10 to B5.";x.className="feedback bad"}});ext.append(x);body.append(ext);
+}
+
+function sheetsPractice(body,p,fail,done){
+ const books=[
+  {name:"New deliveries",title:"North Pole Sheets · New deliveries",note:"More presents have arrived. Use addition to calculate the new stock.",rows:[["Present","Original","Arrived","New stock"],["Teddy bears",25,10,"?"],["Toy trains",15,5,"?"]],targets:[
+   {cell:"D2",task:"D2: Add B2 and C2 to find the new number of teddy bears.",hint:"Use + to add two cell references.",forms:["=B2+C2","=C2+B2","=SUM(B2:C2)","=SUM(B2,C2)","=SUM(C2,B2)"],value:35},
+   {cell:"D3",task:"D3: Add B3 and C3 to find the new number of toy trains.",hint:"Use the row 3 cell references with +.",forms:["=B3+C3","=C3+B3","=SUM(B3:C3)","=SUM(B3,C3)","=SUM(C3,B3)"],value:20}]},
+  {name:"Packing station",title:"North Pole Sheets · Packing station",note:"Some presents have been loaded onto the sleigh. Calculate how many are left.",rows:[["Present","In stock","Loaded","Remaining"],["Teddy bears",35,12,"?"],["Toy trains",20,8,"?"]],targets:[
+   {cell:"D2",task:"D2: Subtract C2 from B2 to find the teddy bears left.",hint:"Use - to subtract the loaded quantity from the stock.",forms:["=B2-C2"],value:23},
+   {cell:"D3",task:"D3: Calculate how many toy trains remain.",hint:"Use the same operation as D2, but with row 3.",forms:["=B3-C3"],value:12}]},
+  {name:"Present costs",title:"North Pole Sheets · Present costs (£)",note:"The elves need to work out the cost of the presents. Multiply the quantity by the price of one present.",rows:[["Present","Quantity","Price (£)","Total (£)"],["Teddy bears",12,4,"?"],["Toy trains",8,6,"?"]],targets:[
+   {cell:"D2",task:"D2: Multiply B2 by C2 to calculate the cost of the teddy bears.",hint:"Spreadsheets use * for multiplication, not x.",forms:["=B2*C2","=C2*B2","=PRODUCT(B2:C2)","=PRODUCT(B2,C2)","=PRODUCT(C2,B2)"],value:48},
+   {cell:"D3",task:"D3: Calculate the total cost of the toy trains.",hint:"Multiply the quantity and price on row 3.",forms:["=B3*C3","=C3*B3","=PRODUCT(B3:C3)","=PRODUCT(B3,C3)","=PRODUCT(C3,B3)"],value:48}]},
+  {name:"Stock summary (bonus)",title:"North Pole Sheets · Stock summary",note:"Year 8 extension (open to everyone): use spreadsheet functions to summarise the remaining stock.",rows:[["Present","Remaining"],["Teddy bears",23],["Toy trains",12],["Puzzle boxes",19],["Highest","?"],["Lowest","?"],["Average","?"]],targets:[
+   {cell:"B5",task:"B5: Use MAX to find the highest quantity in B2:B4.",hint:"MAX finds the largest value in a range.",forms:["=MAX(B2:B4)","=MAX(B2,B3,B4)"],value:23},
+   {cell:"B6",task:"B6: Use MIN to find the lowest quantity in B2:B4.",hint:"MIN finds the smallest value in a range.",forms:["=MIN(B2:B4)","=MIN(B2,B3,B4)"],value:12},
+   {cell:"B7",task:"B7: Use AVERAGE to find the mean of B2:B4.",hint:"AVERAGE adds the values and divides by the number of values.",forms:["=AVERAGE(B2:B4)","=AVERAGE(B2,B3,B4)","=SUM(B2:B4)/3","=(B2+B3+B4)/3"],value:18}]}
+ ];
+ p.more=p.more||{};
+ const state=i=>p.more[i]||(p.more[i]={cell:"",drafts:{},correct:{}});
+ const isCorrect=(i,t)=>t.forms.includes(state(i).correct[t.cell]);
+ const count=i=>books[i].targets.filter(t=>isCorrect(i,t)).length;
+ const complete=()=>books.slice(0,3).every((b,i)=>count(i)===b.targets.length);
+ let active=Number.isInteger(p.moreTab)&&p.moreTab>=0&&p.moreTab<books.length?p.moreTab:0;
+ const root=E("section","sub");root.style.marginTop="16px";body.append(root);
+ root.append(E("h3",null,"Present Factory · Extra spreadsheet practice"),E("p",null,"Select a workbook tab, click a missing cell, type a formula and press Apply formula. Use cell references rather than typing the answer."));
+ const tabs=E("div","toolbar"),status=E("p","clue"),view=E("div");root.append(tabs,status,view);
+ function updateTabs(){
+   tabs.replaceChildren();
+   books.forEach((b,i)=>{const n=count(i);const btn=B(tabs,b.name+" · "+n+"/"+b.targets.length,()=>{active=i;p.moreTab=i;save();draw()},i===active?"selected":"");btn.setAttribute("aria-pressed",String(i===active))});
+   const core=books.slice(0,3).reduce((n,b,i)=>n+count(i),0);
+   status.textContent="Extra formula practice: "+core+"/6 core cells completed"+(complete()?" · Ready for final approval!":"")+". Bonus: "+count(3)+"/3.";
+ }
+ function draw(){
+   updateTabs();view.replaceChildren();
+   const book=books[active],w=state(active);
+   const lay=E("div","columns"),left=E("div","sub"),right=E("div","sub");view.append(lay);lay.append(left,right);
+   left.append(E("div","sheet-bar",book.title));
+   const bar=E("div","formula"),coord=E("strong",null,"—"),input=E("input");
+   input.placeholder="Type a formula starting with =";input.autocomplete="off";input.spellcheck=false;input.setAttribute("aria-label","Formula for selected cell");
+   bar.append(coord,E("span",null,"fx"),input);left.append(bar);
+   const wrap=E("div");wrap.style.overflowX="auto";left.append(wrap);
+   const table=E("table","sheet");wrap.append(table);const head=E("tr");
+   ["",...book.rows[0].map((_,x)=>String.fromCharCode(65+x))].forEach(v=>head.append(E("th",null,v)));table.append(head);
+   const cells={};const target=id=>book.targets.find(t=>t.cell===id);
+   book.rows.forEach((row,y)=>{
+     const tr=E("tr");tr.append(E("th",null,String(y+1)));
+     row.forEach((v,x)=>{
+       const id=String.fromCharCode(65+x)+(y+1),td=E("td"),t=target(id);
+       const b=B(td,t&&isCorrect(active,t)?String(t.value):String(v),()=>{w.cell=id;save();select();if(!input.disabled)input.focus()});
+       b.setAttribute("aria-label",id+": "+(t&&isCorrect(active,t)?t.value:v));
+       if(t&&!isCorrect(active,t)){td.style.background="#fff1ce";b.style.color="#805215"}
+       if(t&&isCorrect(active,t))td.style.background="#d8f3e0";
+       cells[id]={td,b,v};tr.append(td);
+     });table.append(tr);
+   });
+   const fb=E("p","feedback");fb.setAttribute("aria-live","polite");
+   const apply=B(left,"Apply formula",check,"primary");left.append(fb);
+   right.append(E("h3",null,book.name),E("p",null,book.note));
+   const todo=E("div");right.append(todo);
+   const hint=E("details","extra");hint.append(E("summary",null,"Formula help"),E("p",null,"Start every formula with =. "+book.targets.map(t=>t.hint).join(" ")));right.append(hint);
+   const next=B(right,active<books.length-1?"Next spreadsheet tab →":"Back to first tab",()=>{active=(active+1)%books.length;p.moreTab=active;save();draw()});
+   function tasks(){
+     todo.replaceChildren();book.targets.forEach(t=>{const ok=isCorrect(active,t);todo.append(E("p",ok?"good":null,(ok?"✓ ":"• ")+t.task))});
+     next.disabled=count(active)!==book.targets.length;
+   }
+   function select(){
+     const t=target(w.cell),ok=t&&isCorrect(active,t);coord.textContent=w.cell||"—";
+     Object.entries(cells).forEach(([id,c])=>c.td.classList.toggle("cell-active",id===w.cell));
+     input.disabled=!t||ok;apply.disabled=!t||ok;
+     input.value=t?(ok?w.correct[w.cell]:(w.drafts[w.cell]||"")):String(cells[w.cell]?.v??"");
+     if(ok){fb.className="feedback good";fb.textContent="✓ "+w.cell+" calculated: "+t.value+"."}
+     else{fb.className="feedback";fb.textContent=t?"Enter your formula, then press Apply formula.":"Choose a yellow cell containing ? to enter a formula."}
+   }
+   input.oninput=()=>{if(target(w.cell)&&!input.disabled){w.drafts[w.cell]=input.value;save()}};
+   input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(!apply.disabled)check()}};
+   function check(){
+     const t=target(w.cell);if(!t||isCorrect(active,t))return;
+     const entered=input.value.toUpperCase().replace(/\s/g,"");
+     if(!t.forms.includes(entered)){
+       fb.className="feedback bad";fb.textContent="Not quite. "+t.hint+" Check the cell references in the task.";
+       if(!done())fail("Check your formula in "+w.cell+".");return;
+     }
+     w.correct[t.cell]=entered;w.drafts[t.cell]=entered;save();
+     const c=cells[t.cell];c.b.textContent=String(t.value);c.b.style.color="";c.b.setAttribute("aria-label",t.cell+": "+t.value);c.td.style.background="#d8f3e0";
+     select();tasks();updateTabs();
+     if(count(active)===book.targets.length){burst();fb.textContent="✓ Spreadsheet tab complete! "+(active===3?"25 bonus points earned.":"Excellent work.")}
+     if(active===3&&count(3)===books[3].targets.length){S.bonus.stockSummary=25;save();stats()}
+   }
+   tasks();select();
+ }
+ draw();
+ return {complete};
 }
 function docs({body,p,success,fail,done}){
  steps(body,["Type the heading exactly: Christmas delivery update","Make the heading bold and centred.","Name the file and turn in the correct document."]);const lay=E("div","columns"),left=E("div","doc"),right=E("div","sub");body.append(lay);lay.append(left,right);left.append(E("h3",null,"Elf Docs · Delivery update"));const filename=field(left,"Filename",p.filename||"Untitled document"),heading=field(left,"Heading",p.heading||"");const tools=E("div","doc-toolbar");left.append(tools);const bold=B(tools,"B · Bold",()=>{p.bold=!p.bold;save();draw()}),centre=B(tools,"Centre align",()=>{p.centre=!p.centre;save();draw()});const page=E("div","doc-page");left.append(page);filename.oninput=()=>{p.filename=filename.value;save()};heading.oninput=()=>{p.heading=heading.value;save();draw()};function draw(){bold.setAttribute("aria-pressed",String(!!p.bold));centre.setAttribute("aria-pressed",String(!!p.centre));page.textContent=heading.value||"Your heading will appear here";page.style.fontWeight=p.bold?"bold":"normal";page.style.textAlign=p.centre?"center":"left"}draw();right.append(E("h3",null,"Elf Classroom"),E("p",null,"Assignment: Submit the delivery update. Choose the document you just prepared."));const list=E("div","file-list");right.append(list);const picks=["Your delivery update document","Untitled drawing.png","Private password list.txt"];function files(){list.replaceChildren();picks.forEach(t=>B(list,(p.file===t?"✓ ":"")+t,()=>{p.file=t;save();files()},p.file===t?"selected":""))}files();B(right,"Turn in assignment",()=>{if(heading.value.trim()!=="Christmas delivery update"||!p.bold||!p.centre||!filename.value.trim()||/^untitled/i.test(filename.value)||p.file!==picks[0]){fail("Check the exact heading, bold, centre alignment, filename and selected file.");return}success("The delivery update has been turned in safely.")},"primary").disabled=done();right.append(E("p","muted","This is a practice simulation. No files are sent to Google Classroom."));
