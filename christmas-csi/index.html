@@ -91,19 +91,28 @@ const before=render;
 function teacherDialog(i){
  if(i!==caseIndex||missionResolved(i))return;
  const existing=document.querySelector(".teacher-override-dialog");if(existing){existing.close();existing.remove()}
- const d=document.createElement("dialog");d.className="teacher-override-dialog";
+ const d=document.createElement("dialog");d.className="teacher-override-dialog teacher-jump-dialog";
  d.setAttribute("aria-labelledby","teacher-override-heading");
- const form=document.createElement("form"),h=document.createElement("h3");h.id="teacher-override-heading";h.textContent="Teacher skip";
- const p=document.createElement("p");p.textContent="Skip this case without awarding points.";
+ const form=document.createElement("form"),h=document.createElement("h3");h.id="teacher-override-heading";h.textContent="Teacher skip / jump to task";
+ const p=document.createElement("p");p.textContent="Choose the task to open. Bypassed tasks earn no points. Existing scores and saved work are kept.";
+ const taskLabel=document.createElement("label");taskLabel.textContent="Skip to task";
+ const select=document.createElement("select");select.required=true;
+ CASES.forEach((c,j)=>{const o=document.createElement("option");o.value=String(j);o.textContent=(j+1)+". "+c.title+(j===i?" (current)":caseState()[j]?" (completed)":"");select.append(o)});
+ const studio=document.createElement("option");studio.value="studio";studio.textContent="Christmas creative studio";select.append(studio);
+ select.value=i<CASES.length-1?String(i+1):"studio";taskLabel.append(select);
  const l=document.createElement("label");l.textContent="Teacher password";const inp=document.createElement("input");inp.type="password";inp.autocomplete="off";inp.required=true;inp.spellcheck=false;l.append(inp);
  const msg=document.createElement("p");msg.className="teacher-password-error";msg.setAttribute("aria-live","polite");
- const confirm=document.createElement("button");confirm.type="submit";confirm.className="teacher-confirm";confirm.textContent="Unlock and skip";
+ const confirm=document.createElement("button");confirm.type="submit";confirm.className="teacher-confirm";confirm.textContent="Open selected task";
  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.onclick=()=>d.close();
- form.append(h,p,l,msg,confirm,cancel);d.append(form);document.body.append(d);
- form.onsubmit=e=>{e.preventDefault();const password=inp.value;inp.value="";if(password.trim().toLowerCase()!=="grinch"){msg.textContent="Incorrect password. Please ask your teacher.";inp.focus();return}d.close();advanceMission(i,password)};
- d.addEventListener("close",()=>{inp.value="";d.remove()},{once:true});d.showModal();inp.focus();
+ form.append(h,p,taskLabel,l,msg,confirm,cancel);d.append(form);document.body.append(d);
+ form.onsubmit=e=>{e.preventDefault();const password=inp.value,target=select.value;inp.value="";
+ if(password.trim().toLowerCase()!=="grinch"){msg.textContent="Incorrect password. Please ask your teacher.";inp.focus();return}
+ if(target==="studio"){if(!teacherJumpToTask(CASES.length-1,password)){msg.textContent="Unable to open the creative studio.";return}d.close();advanceMission(CASES.length-1,password)}
+ else{if(!teacherJumpToTask(Number(target),password)){msg.textContent="Unable to open the selected task.";return}d.close()}
+ window.scrollTo({top:0,behavior:"instant"})};
+ d.addEventListener("close",()=>{inp.value="";d.remove()},{once:true});d.showModal();select.focus();
 }
-render=function(){before();const c=$("challenge");if(!c||!Number.isInteger(caseIndex)||missionResolved(caseIndex))return;const row=document.createElement("div");row.className="teacher-override-row";row.dataset.teacherCase=String(caseIndex);const b=document.createElement("button");b.type="button";b.className="teacher-override-button";b.textContent="Teacher skip (password)";const i=caseIndex;b.onclick=()=>teacherDialog(i);row.append(b);c.append(row)};
+render=function(){before();const c=$("challenge");if(!c||!Number.isInteger(caseIndex)||missionResolved(caseIndex))return;const row=document.createElement("div");row.className="teacher-override-row";row.dataset.teacherCase=String(caseIndex);const b=document.createElement("button");b.type="button";b.className="teacher-override-button";b.textContent="Teacher skip / jump to task (password)";const i=caseIndex;b.onclick=()=>teacherDialog(i);row.append(b);c.append(row)};
 const beforeRefresh=refreshMissionGates;refreshMissionGates=function(){beforeRefresh();document.querySelectorAll("[data-teacher-case]").forEach(row=>row.hidden=missionResolved(Number(row.dataset.teacherCase)))};
 })();
 </script><style id="investigation-toolbar-style">
