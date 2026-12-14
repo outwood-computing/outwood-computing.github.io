@@ -22,18 +22,18 @@ const scenes=[
 function el(tag,cl,t){const n=document.createElement(tag);if(cl)n.className=cl;if(t!==undefined)n.textContent=t;return n}
 function btn(parent,t,fn,cl){const n=el("button",cl,t);n.type="button";n.onclick=fn;parent.append(n);return n}
 function photo(i,desc,cl){return typeof window.csiEvidencePhoto==="function"?window.csiEvidencePhoto(i,desc,cl):el("div",cl,desc)}
-function mapVisual(){const map=el("div","rescue-map");const img=el("img");img.src="north-pole-satellite.webp?v=1";img.alt="North Pole satellite map";img.onerror=()=>{img.onerror=null;img.src="north-pole-map.svg?v=1"};map.append(img);const pin=el("div","rescue-map-pin");pin.append(el("span",null,"+"),el("strong",null,"D4 · North Cave"));map.append(pin);return map}
+function mapVisual(){const map=el("div","rescue-map");const img=el("img");img.src="north-pole-satellite.webp?v=1";img.alt="North Pole satellite map";img.onerror=()=>{img.onerror=null;img.src="north-pole-map.svg?v=1";const marker=map.querySelector(".rescue-map-pin");if(marker){marker.style.left="87.5%";marker.style.top="87.5%"}};map.append(img);const pin=el("div","rescue-map-pin");pin.append(el("span",null,"+"),el("strong",null,"D4 · North Cave"));map.append(pin);return map}
 function rescue(){
  const c=$("challenge"),nav=c.querySelector(".casebar");c.replaceChildren();if(nav)c.append(nav);
  const p=S.rescueFinalV1||(S.rescueFinalV1={answers:{},attempts:0,hint:false,approved:false,radio:0,scene:0});p.answers=p.answers||{};p.radio=Math.min(4,Math.max(0,Number(p.radio)||0));p.scene=Math.min(3,Math.max(0,Number(p.scene)||0));
  const done=()=>!!caseState()[7];
  if(done()){p.approved=true;p.radio=4;for(const q of questions)p.answers[q.id]=q.answer}
- const persist=()=>save();let timer=null,sceneTimer=null,playing=false;
+ const persist=()=>save();let timer=null,sceneTimer=null,playing=false,playGeneration=0;
  c.append(el("p","case-tag","CLASSIFIED · CASE FILE 08"),el("h2",null,"Operation Save Christmas"),el("p",null,"Make the final rescue decision. Then follow the team and discover what really happened."));
  const stages=el("div","rescue-stages");c.append(stages);const body=el("div","rescue-body");c.append(body);
  const route=el("div","mission-route");c.append(route);btn(route,"← Identify the suspect",()=>{stopPlayback();goCase(6)});route.append(el("strong",null,"Next: Christmas creative studio"));const next=bindMissionAdvance(btn(route,"",()=>{},"mission-next"),7,"CREATE YOUR CHRISTMAS CARD →","Skip to creative studio →");const nextFn=next.onclick;next.onclick=()=>{stopPlayback();nextFn()};
  function stageBar(){stages.replaceChildren();const n=done()?2:p.approved?1:0;["Authorise rescue","Follow the rescue","Breaking news finale"].forEach((t,i)=>{const d=el("div","rescue-stage"+(i===n?" active":"")+(i<n?" complete":""));d.append(el("span",null,i<n?"✓":String(i+1)),el("strong",null,t));stages.append(d)})}
- function stopPlayback(){playing=false;clearTimeout(timer);clearTimeout(sceneTimer);if("speechSynthesis"in window)speechSynthesis.cancel()}
+ function stopPlayback(){playGeneration++;playing=false;clearTimeout(timer);clearTimeout(sceneTimer);if("speechSynthesis"in window)speechSynthesis.cancel()}
  function draw(){stageBar();body.replaceChildren();if(done())finale();else if(p.approved)dispatch();else report();refreshMissionGates()}
  function report(){
  const layout=el("div","rescue-layout"),clues=el("div","rescue-panel"),form=el("div","rescue-panel");body.append(layout);layout.append(clues,form);
@@ -66,7 +66,7 @@ function rescue(){
  function finish(){
  if(done())return;stopPlayback();const pts=p.hint?25:p.attempts===0?100:p.attempts===1?75:50;
  caseState()[7]=true;S.done[7]=pts;p.scene=0;p.radio=4;persist();$("score").textContent=S.id+" • "+total()+" points • "+Object.keys(caseState()).length+"/8 case files";$("progress").value=Object.keys(caseState()).length;draw();refreshMissionGates();
- if(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){for(let i=0;i<48;i++){const star=el("span","rescue-celebrate","✦");star.style.left=Math.random()*100+"%";star.style.top=Math.random()*85+"%";star.style.animationDelay=(Math.random()*.5)+"s";document.body.append(star);setTimeout(()=>star.remove(),1800)}}
+ if(!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){for(let i=0;i<48;i++){const star=el("span","rescue-celebrate","✦");star.style.left=Math.random()*100+"%";star.style.top=Math.random()*85+"%";star.style.animationDelay=(Math.random()*.5)+"s";document.body.append(star);setTimeout(()=>star.remove(),1800)}}
  body.scrollIntoView({block:"start",behavior:"instant"})
  }
  function finale(){
@@ -79,7 +79,7 @@ function rescue(){
  const transcript=el("details","rescue-transcript");transcript.append(el("summary",null,"Read the full story"));for(const scene of scenes)transcript.append(el("h4",null,scene.headline),el("p",null,scene.body));news.append(transcript);
  const summary=el("div","rescue-summary");summary.append(el("h3",null,"Why the evidence mattered"),el("p",null,"Before the rescue, digital records supported a location and a suspect. After the rescue, Santa’s testimony and the Grinch’s admission confirmed the story. The anonymous letter remains unverified."),el("p",null,"Ready to celebrate? Create a Christmas card in the creative studio."));body.append(summary);
  function show(){const scene=scenes[p.scene];screen.replaceChildren();const art=scene.art==="map"?mapVisual():scene.art==="cave"?photo(1,"Recovered evidence photograph of the van and cave","rescue-news-photo"):photo(0,"Earlier photograph of Santa in his workshop","rescue-news-photo");screen.append(art);const overlay=el("div","rescue-news-overlay");overlay.append(el("span",null,scene.tag),el("h3",null,scene.headline),el("p",null,scene.sub));screen.append(overlay);caption.replaceChildren(el("p",null,scene.body),el("small",null,scene.art==="santa"?"Archive photograph, not live rescue footage.":scene.art==="cave"?"Recovered evidence photograph.":"Archived tracker map."));page.textContent=(p.scene+1)+" / "+scenes.length;prev.disabled=p.scene===0;forward.disabled=p.scene===3;play.textContent=playing?"News report playing…":"Play news report with audio";persist()}
- function narrate(){if(!playing||!news.isConnected||caseIndex!==7||$("game").hidden){stopPlayback();return}const current=p.scene;const text=scenes[current].body;let finished=false;function nextScene(){if(finished)return;finished=true;clearTimeout(sceneTimer);if(!playing||!news.isConnected||caseIndex!==7||$("game").hidden)return;if(current===3){playing=false;show();return}p.scene=current+1;show();narrate()}
+ function narrate(){if(!playing||!news.isConnected||caseIndex!==7||$("game").hidden){stopPlayback();return}const current=p.scene,generation=playGeneration;const text=scenes[current].body;let finished=false;function nextScene(){if(finished||generation!==playGeneration)return;finished=true;clearTimeout(sceneTimer);if(!playing||!news.isConnected||caseIndex!==7||$("game").hidden)return;if(current===3){playing=false;show();return}p.scene=current+1;show();narrate()}
  sceneTimer=setTimeout(nextScene,Math.max(9000,text.split(/\s+/).length*540+2000));
  if("speechSynthesis"in window){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=.95;const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang==="en-GB"&&/natural|online/i.test(v.name))||voices.find(v=>v.lang==="en-GB")||null;u.onend=nextScene;u.onerror=()=>{};speechSynthesis.speak(u)}catch(e){}}
  }
