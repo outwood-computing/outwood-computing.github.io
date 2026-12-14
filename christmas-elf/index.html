@@ -116,9 +116,9 @@ function elfPhoto(i,desc,cls=""){
  const d=E("div","elf-photo "+cls);d.setAttribute("role","img");d.setAttribute("aria-label",desc);
  const fallbacks=[6,8,null,2,8,4];
  function paint(){
- if(elfArtStatus==="ready"){d.style.backgroundImage='url("'+elfPhotoURL+'")';d.style.backgroundSize="300% 200%";d.style.backgroundPosition=(i%3)*50+"% "+Math.floor(i/3)*100+"%";d.textContent="";return}
- const j=fallbacks[i];if(j!==null){d.style.backgroundImage='url("../christmas-csi/csi-evidence-photos.webp")';d.style.backgroundSize="300% 300%";d.style.backgroundPosition=(j%3)*50+"% "+Math.floor(j/3)*50+"%";d.textContent=""}
- else{d.style.backgroundImage="none";d.textContent=desc}
+ if(elfArtStatus==="ready"){d.style.backgroundImage='url("'+elfPhotoURL+'")';d.style.backgroundSize="300% 200%";d.style.backgroundPosition=(i%3)*50+"% "+Math.floor(i/3)*100+"%";const note=d.querySelector(".elf-photo-placeholder");if(note)note.remove();return}
+ const j=fallbacks[i];if(j!==null){d.style.backgroundImage='url("../christmas-csi/csi-evidence-photos.webp")';d.style.backgroundSize="300% 300%";d.style.backgroundPosition=(j%3)*50+"% "+Math.floor(j/3)*50+"%";const note=d.querySelector(".elf-photo-placeholder");if(note)note.remove()}
+ else{d.style.backgroundImage="none";if(!d.querySelector(".elf-photo-placeholder"))d.append(E("span","elf-photo-placeholder",desc))}
  }
  paint();if(elfArtStatus==="loading")elfArtViews.add(paint);return d
 }
@@ -133,7 +133,7 @@ function privacy({body,p,success,fail,done}){
  {id:"cocoa",photo:5,desc:"Festive hot chocolate with marshmallows and gingerbread",caption:"My favourite Christmas treat: hot chocolate with marshmallows.",time:"Yesterday",likes:42,correct:"keep"}
  ];
  p.social=p.social||{choices:{},phoneHidden:false,private:false,permission:""};const w=p.social;w.choices=w.choices||{};
- if(done()){for(const x of posts)w.choices[x.id]=x.correct;w.phoneHidden=true;w.private=true;w.permission="Ask permission before posting";}
+ if(done()){for(const x of posts)if(!w.choices[x.id])w.choices[x.id]=x.correct;w.phoneHidden=true;w.private=true;w.permission="Ask permission before posting";}
  const layout=E("div","privacy-layout"),feed=E("div","elf-social"),side=E("aside","privacy-side");layout.append(feed,side);body.append(layout);
  const mast=E("div","social-mast");mast.append(E("strong",null,"Elfgram"),E("span",null,"⌂  ·  North Pole"));feed.append(mast);
  const cover=elfPhoto(4,"Christmas village square cover photograph","social-cover");feed.append(cover);
@@ -148,14 +148,15 @@ function privacy({body,p,success,fail,done}){
  settings.append(E("p","muted","A private account limits who can see posts. Still remove sensitive information."));
  const audit=E("div","sub privacy-audit");side.append(audit);audit.append(E("h3",null,"Privacy checklist"));const checklist=E("div");audit.append(checklist);
  const permission=choose(audit,"Before sharing a photo of a friend:",["Ask permission before posting","Post without asking","Only ask if they complain"],w.permission,v=>{w.permission=v;save();refreshChecklist()});permission.disabled=done();
+ const localFeedback=E("p","feedback");localFeedback.setAttribute("aria-live","polite");function privacyFail(t){localFeedback.className="feedback bad";localFeedback.textContent=t;fail(t)}
  const check=B(audit,"Check my privacy changes",()=>{
- if(!w.phoneHidden){fail("Look at the contact details in Tinsel's profile.");return}
- const wrong=posts.find(x=>w.choices[x.id]!==x.correct);
- if(wrong){fail("Look again at the post: "+({tree:"Christmas tree",home:"Snowy house",friends:"Photo with Pip",location:"Christmas market",cocoa:"Hot chocolate"})[wrong.id]+". Decide whether to keep it, hide it or remove its live location.");document.getElementById("elf-post-"+wrong.id)?.scrollIntoView({block:"nearest",behavior:"smooth"});return}
- if(!w.private){fail("Change the account from public to private.");return}
- if(w.permission!=="Ask permission before posting"){fail("Check the photo permission question.");return}
- success("Tinsel's profile is safer. Private details are hidden and safe posts are still visible.");refresh();
- },"primary");
+ if(!w.phoneHidden){privacyFail("Look at the contact details in Tinsel's profile.");return}
+ const wrong=posts.find(x=>w.choices[x.id]!==x.correct&&!(x.id==="location"&&w.choices[x.id]==="hide"));
+ if(wrong){privacyFail("Look again at the post: "+({tree:"Christmas tree",home:"Snowy house",friends:"Photo with Pip",location:"Christmas market",cocoa:"Hot chocolate"})[wrong.id]+". Decide whether to keep it, hide it or remove its live location.");document.getElementById("elf-post-"+wrong.id)?.scrollIntoView({block:"nearest",behavior:"smooth"});return}
+ if(!w.private){privacyFail("Change the account from public to private.");return}
+ if(w.permission!=="Ask permission before posting"){privacyFail("Check the photo permission question.");return}
+ success("Tinsel's profile is safer. Private details are hidden and safe posts are still visible.");localFeedback.className="feedback good";localFeedback.textContent="✓ Profile secured! Continue to the next mission.";refresh();
+ },"primary");audit.append(localFeedback);
  const extension=E("details","extra");extension.append(E("summary",null,"Year 8 extension · digital footprint"),E("p",null,"Someone screenshots a private post. Can the screenshot still be shared?"));const ext=choose(extension,"Choose an answer",["Yes. Private settings cannot prevent every copy.","No. Private posts can never be copied."],w.extension||"",v=>{w.extension=v;save()});const ef=E("p","feedback");B(extension,"Check extension",()=>{if(ext.value==="Yes. Private settings cannot prevent every copy."){S.bonus.privacy=25;save();statsGlobal();ef.className="feedback good";ef.textContent="Correct! 25 bonus points."}else{ef.className="feedback bad";ef.textContent="Think about screenshots."}});extension.append(ef);side.append(extension);
  function statsGlobal(){document.getElementById("score").textContent=(S.name||"Elf")+" · "+total()+" points · "+Object.keys(S.done).length+"/6 missions"}
  function refreshChecklist(){checklist.replaceChildren();const items=[["Photo posts reviewed",Object.keys(w.choices).filter(k=>posts.some(x=>x.id===k)).length+"/5"],["Contact details",w.phoneHidden?"Hidden":"Visible"],["Account",w.private?"Private":"Public"],["Photo permission",w.permission?"Answered":"Not answered"]];for(const [label,value] of items){const x=E("div","privacy-check");x.append(E("span",null,label),E("strong",null,value));checklist.append(x)}check.disabled=done()||posts.some(x=>!w.choices[x.id])||!w.permission}
