@@ -53,15 +53,24 @@ body:has(#snow[hidden]) #northScene .nsnow{display:none!important}
 .meta-description summary{cursor:pointer}
 </style><script>
 (()=>{
-const src=new URL("csi-evidence-photos.webp",document.baseURI).href;
-const sheet=new Image();let status="loading";const pending=new Set();
-function update(){for(const fn of pending)fn();pending.clear()}
-sheet.onload=()=>{status="ready";update()};sheet.onerror=()=>{status="missing";update()};sheet.src=src;
-window.csiEvidencePhoto=function(i,desc,cl=""){
+const asset="csi-evidence-photos.webp",version="c94dc001ba9e";
+const local=new URL(asset,document.baseURI);local.searchParams.set("v",version);
+const canonical="https://outwood-computing.github.io/christmas-csi/"+asset+"?v="+version;
+const raw="https://raw.githubusercontent.com/outwood-computing/outwood-computing.github.io/main/christmas-csi/"+asset+"?v="+version;
+let src=local.href,status="loading",sheet=null,attempt=0,generation=0;
+const viewers=new Set();
+const sources=[local.href,canonical+"&retry=1",raw];
+function update(){for(const fn of viewers)fn()}
+function loadImage(){const token=++generation;status="loading";update();sheet=new Image();const url=sources[attempt];let timeout=setTimeout(failed,9000);
+function failed(){if(token!==generation)return;clearTimeout(timeout);generation++;if(++attempt<sources.length){loadImage()}else{status="missing";update()}}
+sheet.onload=()=>{if(token!==generation)return;clearTimeout(timeout);if(!sheet.naturalWidth){failed();return}src=url;status="ready";update()};sheet.onerror=failed;sheet.src=url}
+function retryImages(){if(status==="loading")return;attempt=0;sources[0]=local.href+"&retry="+Date.now();loadImage()}
+loadImage();
+window.csiEvidencePhoto=function(i,desc,cl=""){if(status==="missing")retryImages();
 const d=document.createElement("div");d.className=cl+" csi-evidence-photo";d.style.backgroundSize="300% 300%";d.style.backgroundPosition=(i%3)*50+"% "+Math.floor(i/3)*50+"%";d.setAttribute("role","img");d.setAttribute("aria-label",desc);
 const fallback=document.createElement("div");fallback.className="csi-photo-fallback";d.append(fallback);
-function renderImage(){if(status==="ready"){d.style.backgroundImage="url("+JSON.stringify(src)+")";fallback.hidden=true}else{fallback.hidden=false;fallback.replaceChildren();const heading=document.createElement("strong");heading.textContent=status==="loading"?"Loading evidence photo…":"Photo unavailable — read description";fallback.append(heading);if(status==="missing"){const text=document.createElement("span");text.textContent=desc;fallback.append(text)}}}
-renderImage();if(status==="loading")pending.add(renderImage);return d
+function renderImage(){if(status==="ready"){d.style.backgroundImage="url("+JSON.stringify(src)+")";fallback.hidden=true}else{fallback.hidden=false;fallback.replaceChildren();const heading=document.createElement("strong");heading.textContent=status==="loading"?"Loading evidence photo…":"Photo unavailable — read description";fallback.append(heading);if(status==="missing"){const text=document.createElement("span");text.textContent=desc;fallback.append(text);const retry=document.createElement("span");retry.textContent="Reopen or refresh the page to retry.";fallback.append(retry)}}}
+renderImage();if(status!=="ready")viewers.add(renderImage);return d
 };
 window.csiEnlargePhoto=function(i,desc){const dialog=document.createElement("dialog");dialog.className="csi-photo-dialog";dialog.setAttribute("aria-label","Enlarged evidence photograph");const image=window.csiEvidencePhoto(i,desc,"csi-enlarged"),close=document.createElement("button");close.type="button";close.textContent="Close photograph";close.onclick=()=>dialog.close();dialog.append(image,close);document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal()};
 })();
