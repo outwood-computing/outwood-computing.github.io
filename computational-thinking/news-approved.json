@@ -1,0 +1,162 @@
+[
+  {
+    "id": "mars-radio",
+    "category": "Space & robotics",
+    "icon": "📡",
+    "node": "Evaluation",
+    "tags": [
+      "Evaluation",
+      "Test data",
+      "Logical thinking",
+      "Condition"
+    ],
+    "date": "2026-12-11",
+    "source": "NASA Science",
+    "url": "https://science.nasa.gov/blogs/mars/2026/12/11/nasas-perseverance-returns-to-normal-radio-operations/",
+    "title": "Mars rover gets its radio working again",
+    "summary": "NASA reported that Perseverance was using its main radio again after a technical issue. The rover can now plan new science activities. Engineers test systems to check that they work correctly before continuing a mission.",
+    "question": "Which technique is used when engineers check that a repaired system works correctly?",
+    "options": [
+      "Abstraction",
+      "Evaluation",
+      "Decomposition"
+    ],
+    "answer": 1,
+    "explain": "Evaluation means checking a solution and identifying improvements.",
+    "discussion": "Suggest two tests engineers could perform before trusting the rover's radio again."
+  },
+  {
+    "id": "maps-ai",
+    "category": "Maps & AI",
+    "icon": "🗺️",
+    "node": "Abstraction",
+    "tags": [
+      "Abstraction",
+      "Simulation",
+      "Input",
+      "Output"
+    ],
+    "date": "2026-12",
+    "source": "Google – November AI updates",
+    "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/",
+    "title": "AI map tools expand across Europe",
+    "summary": "Google announced that its Ask Maps feature was expanding to more than 30 European countries. Digital maps simplify the real world into useful information such as roads and places. Users can ask questions to help find the information they need.",
+    "question": "Which information would normally be unnecessary on a map showing a route to school?",
+    "options": [
+      "Road names",
+      "The school entrance",
+      "The colour of every front door"
+    ],
+    "answer": 2,
+    "explain": "Abstraction removes unnecessary detail while keeping useful information.",
+    "discussion": "Sketch a simple map from a classroom to the school exit. Keep only the details a visitor needs."
+  },
+  {
+    "id": "ai-music",
+    "category": "Creative computing",
+    "icon": "🎵",
+    "node": "Decomposition",
+    "tags": [
+      "Decomposition",
+      "Subtask",
+      "Algorithm",
+      "Sequence"
+    ],
+    "date": "2026-12-15",
+    "source": "Google DeepMind",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/",
+    "title": "AI plans a song before generating music",
+    "summary": "Google says its Lyria 4 music model plans parts of a song, such as an introduction, verse and chorus, before generating audio. Planning separate parts can help make a complicated creative task more manageable.",
+    "question": "Breaking a song into an introduction, verse and chorus is an example of which technique?",
+    "options": [
+      "Decomposition",
+      "Pattern recognition",
+      "Evaluation"
+    ],
+    "answer": 0,
+    "explain": "Decomposition breaks a complex task into smaller parts.",
+    "discussion": "Break the task of creating a school podcast into four smaller subtasks."
+  },
+  {
+    "id": "ai-work",
+    "category": "Artificial intelligence",
+    "icon": "🧠",
+    "node": "Pattern recognition",
+    "tags": [
+      "Pattern recognition",
+      "Variable",
+      "Input",
+      "Output"
+    ],
+    "date": "2026-12-15",
+    "source": "Google research",
+    "url": "https://blog.google/innovation-and-ai/technology/ai/ai-economy-atlas-december-2026/",
+    "title": "Researchers explore how people use AI",
+    "summary": "Google released research examining how people use AI tools across work and the wider economy. Researchers can compare large numbers of interactions to identify common uses and differences between groups.",
+    "question": "What is the computing technique of spotting similarities in lots of examples?",
+    "options": [
+      "Simulation",
+      "Automation",
+      "Pattern recognition"
+    ],
+    "answer": 2,
+    "explain": "Pattern recognition identifies similarities and repeated features.",
+    "discussion": "Imagine surveying your class about how they use computers. What patterns might you look for?"
+  },
+  {
+    "id": "cyber-ai",
+    "category": "Cyber security",
+    "icon": "🛡️",
+    "node": "Logical thinking",
+    "tags": [
+      "Logical thinking",
+      "Condition",
+      "IF statement",
+      "ELSE",
+      "Automation"
+    ],
+    "date": "2026-12-01",
+    "source": "National Cyber Security Centre",
+    "url": "https://www.ncsc.gov.uk/blogs/major-step-change-in-ais-offensive-cyber-capability-demands-response",
+    "title": "UK cyber experts warn about changing AI risks",
+    "summary": "The UK's cyber security centre warned that AI systems are becoming more capable and organisations need to improve their defences. Security software can use rules to decide whether an activity looks suspicious and should be checked.",
+    "question": "IF a login looks suspicious, a system asks for an extra check. What is the IF checking?",
+    "options": [
+      "A condition",
+      "A pixel",
+      "A subtask"
+    ],
+    "answer": 0,
+    "explain": "An IF statement checks a condition and decides what happens next.",
+    "discussion": "Write a simple IF/ELSE rule to help protect a school account."
+  },
+  {
+    "id": "mars-navigation",
+    "category": "Robotics & algorithms",
+    "icon": "🤖",
+    "node": "Algorithm",
+    "tags": [
+      "Algorithm",
+      "Flowchart",
+      "Decision",
+      "Sequence",
+      "IPOD",
+      "Automation",
+      "Simulation"
+    ],
+    "date": "2026-06-18",
+    "source": "NASA",
+    "url": "https://www.nasa.gov/solar-system/moon/nasa-testing-advanced-capabilities-for-moon-mars-rovers/",
+    "title": "NASA tests robots that can navigate difficult ground",
+    "summary": "NASA has tested an experimental rover called ERNEST, using AI to help it navigate challenging terrain. A robot needs to sense its surroundings, decide where it can safely move and follow instructions.",
+    "question": "What is the name for a step-by-step plan that tells a robot how to move safely?",
+    "options": [
+      "A variable",
+      "An algorithm",
+      "A bitmap"
+    ],
+    "answer": 1,
+    "explain": "An algorithm is a step-by-step plan to solve a problem.",
+    "discussion": "Draw a flowchart for a robot that stops when it detects an obstacle and moves forward when the path is clear."
+  }
+]
