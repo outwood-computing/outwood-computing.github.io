@@ -1,0 +1,33 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Madison Lee · From sketch to cake</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f2effe;color:#221b46;font:18px/1.4 system-ui,sans-serif}main{max-width:min(1000px,125vh);margin:auto;padding:16px}small{color:#6026ad;font-weight:800;letter-spacing:1px}h1{font-size:clamp(25px,4vw,38px);line-height:1.15;margin:5px 0 14px}#stage{background:#271955;color:white;border-radius:18px;aspect-ratio:16/9;min-height:210px;display:grid;align-items:center;overflow:hidden}iframe{width:100%;height:100%;border:none}section{text-align:center;padding:18px}h2{font-size:clamp(24px,4vw,42px);margin:0 auto 20px;max-width:740px;line-height:1.18}button{cursor:pointer;border:2px solid #d4caeb;background:white;color:#432683;font:bold 17px system-ui;padding:10px 17px;border-radius:12px}section button{background:#ffdc72;color:#221944;border-color:#ffdc72;font-size:21px;padding:13px 26px}nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}#status{margin-right:auto;font-weight:700}a{color:#572997}p,details{font-size:16px}summary{cursor:pointer}button:disabled{opacity:.6;cursor:wait}[hidden]{display:none!important}</style>
+<main><small>ON THE JOB &nbsp; / &nbsp; ABSTRACTION</small><h1>Madison Lee · From sketch to cake</h1>
+<div id="stage"><section id="panel"><h2 id="question">What does Madison need to show in her sketch?</h2><button id="play" disabled>Loading video…</button></section><div id="player" hidden></div></div>
+<nav><span id="status" role="status">Two extracts · 51 seconds</span><button id="first" disabled>1 · The design</button><button id="second" disabled>2 · The cake</button></nav>
+<details id="links"><summary>Original video and timings</summary><p>What It Takes To Make A Wedding Cake · YouTube</p><p><a href="https://www.youtube.com/watch?v=6af8Sqzn5YM&amp;t=79s" target="_blank" rel="noopener">Design · 1:19–1:51</a> &nbsp; <a href="https://www.youtube.com/watch?v=6af8Sqzn5YM&amp;t=580s" target="_blank" rel="noopener">Finished cake · 9:40–9:59</a></p><p>If playing directly on YouTube, pause at the end of each extract.</p></details></main>
+<script>
+const el=id=>document.getElementById(id),parts=[[79,111],[580,599]],vid="6af8Sqzn5YM";
+let yt,part=-1,started=false,timer,ready=false;
+function fallback(){clearInterval(timer);part=-1;el("player").hidden=true;el("panel").hidden=false;el("status").textContent="Open the two extracts on YouTube below.";el("links").open=true;el("play").hidden=true}
+function run(n){
+ if(!ready)return;
+ clearInterval(timer);part=n;started=false;
+ el("panel").hidden=true;el("player").hidden=false;el("status").textContent=n?"2 of 2 · The finished cake":"1 of 2 · The design";
+ yt.loadVideoById({videoId:vid,startSeconds:parts[n][0],endSeconds:parts[n][1]});
+ timer=setInterval(()=>{if(!started||part!==n)return;const t=yt.getCurrentTime();if(t>=parts[n][1]&&t<parts[n][1]+3)advance()},120)
+}
+function advance(){
+ if(!started||part<0)return;started=false;clearInterval(timer);
+ if(part===0){run(1);return}
+ part=-1;yt.pauseVideo();el("player").hidden=true;el("panel").hidden=false;
+ el("question").textContent="What did the sketch need to show? What could Madison leave out?";
+ el("play").textContent="▶ Replay both";el("status").textContent="Talk to a partner · Give one reason."
+}
+function onYouTubeIframeAPIReady(){
+ yt=new YT.Player("player",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,cc_load_policy:1,hl:"en",origin:location.origin},events:{
+ onReady:()=>{ready=true;el("player").hidden=true;el("play").hidden=false;el("play").textContent="▶ Play both extracts";el("status").textContent="Two extracts · 51 seconds";document.querySelectorAll("button").forEach(b=>b.disabled=false)},
+ onStateChange:e=>{if(part<0)return;if(e.data===1)started=true;if(e.data===0)advance()},
+ onAutoplayBlocked:()=>{el("status").textContent="Press play in the video to continue."},onError:fallback}})
+}
+el("play").onclick=el("first").onclick=()=>run(0);el("second").onclick=()=>run(1);
+setTimeout(()=>{if(!ready)fallback()},12000)
+</script><script src="https://www.youtube.com/iframe_api" onerror="fallback()"></script></html>
