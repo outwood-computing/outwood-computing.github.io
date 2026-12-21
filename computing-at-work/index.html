@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(#39296514 1.3px,transparent 1.5px) 0 0/23px 23px,#f0effc;color:#211e47;font:18px/1.45 system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#251951;color:white;padding:10px max(3%,calc((100% - 1080px)/2));font-weight:850}header b{margin-right:auto}button,summary,input,textarea{font:inherit;color:inherit}button,summary{background:white;border:2px solid #d7d2ec;border-radius:13px;padding:12px 18px;color:#271f4a;font-weight:710;cursor:pointer}button:hover,summary:hover,button.chosen{background:#ede6ff;border-color:#6935bb}button:focus-visible,summary:focus-visible{outline:4px solid #ed9a20}header button,header summary{padding:7px 14px}details{position:relative}details div{display:grid;position:absolute;right:0;background:white;padding:9px;gap:5px;border-radius:14px;box-shadow:0 9px 30px #211e4733;z-index:5;width:min(280px,90vw);max-height:80vh;overflow:auto}main{max-width:1100px;margin:26px auto;padding:0 16px}.hero,article,.tile{border-radius:23px;box-shadow:0 5px 0 #39286c15;background:white}.hero{padding:25px 30px;margin-bottom:20px;background:linear-gradient(118deg,#372075,#7032b3);color:white}h1,h2,p{margin:0 0 14px}h1{font-size:clamp(1.5em,4vw,2.1em);line-height:1.16}h2{font-size:1.2em}.hero h1{font-size:2.45em;margin:4px 0}.hero p{margin:0}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr));gap:16px}.tile{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch}.tile section{padding:15px;flex:1}.tile strong{font-size:1.17em;display:block;line-height:1.15;margin:6px 0}.tile small,.eyebrow{color:#6028a8;font-size:.83em;font-weight:800}.hero small{color:#ffe093;letter-spacing:2px}.tile footer{margin:0 15px 16px;font-size:.88em;color:#583292}.art{display:block;width:100%;height:auto}.tile .art{height:127px}article{padding:clamp(15px,3vw,32px);max-width:900px;margin:auto}.road{display:flex;margin:0 0 15px;gap:4px;padding:0}.road li{list-style:none;text-align:center;flex:1;color:#554e72;font-size:clamp(10px,1.6vw,15px);font-weight:750;border-bottom:5px solid #dedaf0;padding:7px 0}.road .passed{color:#087449;border-color:#13895f}.road .active{background:#6129ad;color:white;border-color:#6129ad;border-radius:9px}.pos{display:flex;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;font-size:.92em;color:#603099;font-weight:750}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.row>*{flex:1;min-width:min(155px,100%)}.go,.go:hover{background:#6025b0;color:white;border-color:#6025b0;box-shadow:0 4px #361674}.go:hover{background:#49198e}.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}.actions .back{font-size:.88em;background:none;border:none;padding:6px}.strip,.clue,.good,.hint{padding:14px 17px;border-radius:14px;margin:12px 0;background:#f1edff}.good{background:#dcf8e9;color:#095a3e}.clue,.hint{background:#fff2cb;color:#583806}.split{display:grid;grid-template-columns:1fr 1.3fr;gap:22px;align-items:center}.split .art{border-radius:18px}.opts{display:grid;gap:10px}.opts button{text-align:left}.word{padding:0;background:none;border:0;border-bottom:2px dotted #6025b0;border-radius:0;color:#572497}.mini{font-size:.85em;font-weight:600}.chip{padding:12px;border:2px solid #cbc3ea;background:white;border-radius:12px;text-align:center;font-weight:bold}.off{opacity:.56;text-decoration:line-through}.slot{padding:16px;background:#251951;color:white;border-radius:15px;margin:12px 0;text-align:center}.slot b{color:#ffdc71}textarea,input{display:block;width:100%;padding:12px;border:2px solid #b4a7d1;border-radius:10px;margin:9px 0}textarea{height:130px}a{color:#502397}.paper{white-space:pre-wrap;overflow-wrap:anywhere}.paper h1{border-bottom:5px solid #572497;padding-bottom:18px}.paper p{font-size:1.18em}.big{font-size:22px}.hide,[hidden]{display:none!important}
 @media(max-width:650px){.split{display:block}.split .art{height:145px;margin:0 0 12px}body{font-size:16px}main{margin:12px auto;padding:0 8px}header b{font-size:14px}.row>*{min-width:42%}.road li{font-size:10px}.hero h1{font-size:2em}}
 @media print{header,article>*:not(.paper){display:none!important}article,main,body{background:white;margin:0;box-shadow:none}.paper{display:block}}
-dialog{max-width:min(400px,90vw);border:none;color:#26184b;padding:24px;border-radius:18px}dialog::backdrop{background:#1d164980}.tile footer{line-height:1.35}.tile .art{height:auto}.tile section{padding-bottom:6px}.slot{overflow-wrap:anywhere}</style><header><b>On the job</b><button onclick="home()">Home</button><details id="more"><summary>More</summary><div><button onclick="speak()">Read aloud</button><button onclick="document.body.classList.toggle('big');closeMenu()">Larger text</button><button onclick="sources()">Meet the people</button><button onclick="downloadWork()">Download work</button><button onclick="resetAll()">Reset all progress</button></div></details></header><main id="app"></main><script>const links=["https://concepts.app/en/stories/when-design-meets-cake-it-transforms-delicious-chef-madison-lee/","https://tttonlf.com/tttonlf-meets-jamie-lauder/","https://www.cvlinens.com/blogs/customer-spotlight/chasing-cayden-design-interview","https://www.ambersphere.com/news/bruno-poet-ma3-devil-wears-prada/","https://theinterviewportal.com/2020/10/09/animator-interview-2/","https://www.lionbridge.com/blog/meet-the-pride/meet-the-community-pinar-e/","https://cognisys-inc.com/learn-how-to/camera-trapping-w-emmanuel-rondeau"];const unit=[
+dialog{max-width:min(400px,90vw);border:none;color:#26184b;padding:24px;border-radius:18px}dialog::backdrop{background:#1d164980}.tile footer{line-height:1.35}.tile .art{height:auto}.tile section{padding-bottom:6px}.slot{overflow-wrap:anywhere}.bake{max-width:290px;width:100%;display:block;margin:0 auto;background:#f7f3ff;border-radius:16px}.pairPic{display:flex;justify-content:center;gap:12px;text-align:center;font-weight:bold;margin:10px 0}.pairPic>div{min-width:0}.pickList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:9px;margin:12px 0}.pickList button{padding:10px 6px}.pickList .chosen{border:3px solid #6326ab;background:#e9ddff}.bakery textarea{height:98px;font-size:1.1em}.bakery #builder .pickList{display:flex;flex-wrap:wrap}.bakery #builder button{flex:auto}.bakery .shortHelp summary{font-size:.86em;padding:6px 10px}.bakery .shortHelp p{margin:8px}.bakery .chip{min-width:100px}.bakery .road{margin-bottom:12px}#bellTime{color:#24596d;background:#e0fafc;padding:2px 10px;border-radius:14px}.bakery .pos{align-items:center}.bakery p{margin:8px 0}.bakery h1{margin-bottom:10px}.bakery .go{white-space:normal}.bakery .good{padding:10px}.bakery .art{max-width:260px;margin:auto}@media(max-width:480px){.pickList{grid-template-columns:1fr 1fr}.bakery .pos{font-size:.8em}.bakery .road li{font-size:11px}}</style><header><b>On the job</b><button onclick="home()">Home</button><details id="more"><summary>More</summary><div><button onclick="speak()">Read aloud</button><button onclick="document.body.classList.toggle('big');closeMenu()">Larger text</button><button onclick="teacherPlan()">Lesson 1 · Teacher plan</button><button onclick="sources()">Meet the people</button><button onclick="downloadWork()">Download work</button><button onclick="resetAll()">Reset all progress</button></div></details></header><main id="app"></main><script>const links=["https://concepts.app/en/stories/when-design-meets-cake-it-transforms-delicious-chef-madison-lee/","https://tttonlf.com/tttonlf-meets-jamie-lauder/","https://www.cvlinens.com/blogs/customer-spotlight/chasing-cayden-design-interview","https://www.ambersphere.com/news/bruno-poet-ma3-devil-wears-prada/","https://theinterviewportal.com/2020/10/09/animator-interview-2/","https://www.lionbridge.com/blog/meet-the-pride/meet-the-community-pinar-e/","https://cognisys-inc.com/learn-how-to/camera-trapping-w-emmanuel-rondeau"];const unit=[
 ["Abstraction","Cake designer","Madison Lee","Design a celebration cake","Madison bakes cakes and makes flowers from sugar.","She loves trying bold ideas when she designs cakes for display.","She uses an iPad and a drawing app called Concepts. She copies a sketch to try different decorations.","Keep the details you need for this job. Leave out the rest.","Madison sketches the design for her customer. Her sketch can show flowers without listing every ingredient.",
 ["Which tool helps you draw on a tablet?","A digital pen|A timer|A weighing scale",0,"A digital pen draws lines on a screen."],
 ["Sketch the cake","Two tiers|Pink flowers|4 pm|Hall 3","The sketch needs the shape and flowers. Time and place won’t change the picture."],
@@ -93,13 +93,13 @@ function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{document.q
 function closeMenu(){document.getElementById("more").open=false}
 function speak(){closeMenu();if(!window.speechSynthesis)return alert("Read aloud is unavailable on this device.");speechSynthesis.cancel();let v=new SpeechSynthesisUtterance(app.innerText);v.lang="en-GB";speechSynthesis.speak(v)}
 function resetAll(){if(confirm("Clear all On the job answers, test marks and writing saved on this browser? This cannot be undone.")){S={};save();home()}}
-function downloadWork(){closeMenu();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([unit.map((u,n)=>[u[0],u[2],...Array.from({length:7},(_,h)=>S[n+"-"+h]||""),S["title"+n],S["text"+n]].filter(Boolean).join("\n")).join("\n\n")+"\n"+(S.submitted?"Test "+score()+"/24":"")+"\n"+(S.fix||"")],{type:"text/plain"}));a.download="My-computing-work.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function downloadWork(){closeMenu();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([unit.map((u,n)=>[u[0],u[2],...Array.from({length:7},(_,h)=>S[n+"-"+h]||""),S["title"+n],S["text"+n]].filter(Boolean).join("\n")).join("\n\n")+"\n"+(S.submitted?"Test "+score()+"/24":"")+"\n"+(S.fix||"")+hourReport()],{type:"text/plain"}));a.download="My-computing-work.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 function go(label,action,cls="go"){return '<button class="'+cls+'" onclick="'+action+'">'+label+'</button>'}
 function show(html){app.innerHTML=html;closeMenu();window.speechSynthesis?.cancel();window.scrollTo(0,0)}
 function sources(){show('<article><h1>Meet the people</h1><p>These are real interviews. The challenges are classroom examples inspired by their work.</p>'+unit.map((u,n)=>'<p><b>'+u[1]+'</b> · <a target="_blank" rel="noopener" href="'+links[n]+'">'+u[2]+' ↗</a></p>').join("")+'</article>')}
-function done(n){return [0,1,2,3,4,6].every(h=>S[n+"-"+h])&&(n!==5||S.submitted)&&(n!==6||S.fix)}
+function done(n){if(n===0)return periods.every((_,p)=>hDone(p));return [0,1,2,3,4,6].every(h=>S[n+"-"+h])&&(n!==5||S.submitted)&&(n!==6||S.fix)}
 function home(){i=-1;testMode=false;history.replaceState(null,"","#home");show('<div class="hero"><small>YEAR 7  /  COMPUTING</small><h1>On the job</h1><p>Seven real people. Seven problems to solve.</p></div><div class="tiles">'+unit.map((u,n)=>'<button class="tile" onclick="start('+n+')">'+art(n)+'<section><small>LESSON '+(n+1)+' · '+u[0]+'</small><strong>'+u[1]+'</strong>'+u[2]+'</section><footer>'+(done(n)?"✓ Complete · Revisit":u[3]+" →")+'</footer></button>').join("")+'</div><p class="mini">Work saves in this browser. Use More to download it. Keep personal details out of your answers.</p>')}
-function start(n){i=n;let step=[0,1,2,3,4,6].find(h=>!S[n+"-"+h]||(n===5&&h===4&&!S.submitted)||(n===6&&h===1&&!S.fix));page(step??0)}
+function start(n){if(n===0)return hstart();i=n;let step=[0,1,2,3,4,6].find(h=>!S[n+"-"+h]||(n===5&&h===4&&!S.submitted)||(n===6&&h===1&&!S.fix));page(step??0)}
 function head(label){
  const t=[0,1,1,1,2,3,4][j],stages=["Bell task","Task 1",i===5?"Test":"Task 2","Extension","Plenary"];
  return '<div class="eyebrow">Lesson '+(i+1)+' · '+d[0]+'</div><ol class="road">'+stages.map((x,n)=>'<li class="'+(n===t?'active':[[0],[1,2,3],[4],[5],[6]][n].every(h=>S[i+"-"+h])&&(i!==5||n!==2||S.submitted)&&(i!==6||n!==1||S.fix)?'passed':'')+'">'+x+(n===3?' *':'')+'</li>').join("")+'</ol><div class="pos"><span>'+stages[t]+'</span><span>'+label+'</span></div>'
@@ -117,7 +117,7 @@ function wordHelp(){
  })
 }
 function render(label,body,back=true){show('<article>'+head(label)+body+(back&&j?'<div class="actions">'+go("← Back","page("+(j===6?4:j-1)+")","back")+'</div>':'')+'</article>');if(!(i===5&&j===4)&&j!==5)wordHelp()}
-function page(h){j=h;d=unit[i];idx=i+"-"+j;testMode=false;picked=[];history.replaceState(null,"","#lesson-"+(i+1)+"-"+h);
+function page(h){if(i===0&&h!==5)return hourPage([0,1,1,2,3,3,4][h],0);j=h;d=unit[i];idx=i+"-"+j;testMode=false;picked=[];history.replaceState(null,"","#lesson-"+(i+1)+"-"+h);
  if(i===6&&h===1&&!S.fix)return improve();
  if(j===0||j===6){const q=d[j===0?9:13];render(j?"Final question":"Quick start",'<h1>'+q[0]+'</h1>'+(q[4]?'<div class="slot">'+q[4]+'</div>':'')+'<div class="opts">'+q[1].split("|").map((v,n)=>go(v,'answer('+n+')','')).join("")+'</div><div id="result" role="status">'+(S[idx]?'<p class="good">✓ '+q[3]+'</p>'+actions():"")+'</div>');return}
  if(j===1)return render("1 of 3 · Meet the person",'<div class="split">'+art(i)+'<div><div class="eyebrow">'+d[1]+'</div><h1>'+d[2]+'</h1><p>'+d[4]+'</p></div></div><div class="clue"><b>Why they enjoy it</b><br>'+d[5]+'</div><div class="strip"><b>Tech they use</b><br>'+d[6]+'</div>'+actions()+'<p class="mini"><a href="'+links[i]+'" target="_blank" rel="noopener">Read the interview ↗</a></p>');
@@ -154,6 +154,155 @@ function retry(n,a){let q=exam[n];result(a===q[2]?'<p class="good">✓ '+q[3]+'<
 function fixIt(n){let v=document.getElementById("fix");if(v.value.trim().split(/\s+/).length<4){v.setCustomValidity("Write at least four words.");v.reportValidity();v.oninput=()=>v.setCustomValidity("");return}S.fix=(n<0?"Class feedback":exam[n][0])+" — "+v.value.trim();save();page(1)}
 function publish(){render("Optional · Display wall",'<h1>Write for the school magazine</h1><p>'+d[14]+'</p><p>Use a fact from the interview. Explain how the skill helps.</p><label>Headline<input id="headline" maxlength="90"></label><label>Your article<textarea id="story" spellcheck="true"></textarea></label>'+go("Preview my page →","preview()")+' '+go("Go to plenary →","page(6)",""));for(const [id,prefix] of [["headline","title"],["story","text"]]){const el=document.getElementById(id);el.value=S[prefix+i]||"";el.oninput=()=>{S[prefix+i]=el.value;save()}}}
 function preview(){if(!S["title"+i]?.trim()||!S["text"+i]?.trim())return alert("Add your headline and article first.");mark("Publication");render("Display wall",'<section class="paper"><b>ON THE JOB · '+d[0]+'</b><h1>'+esc(S["title"+i])+'</h1><div style="max-width:340px">'+art(i)+'</div><p>'+esc(S["text"+i])+'</p><small>Interview · '+d[2]+' · '+new URL(links[i]).hostname+'</small></section><div class="actions">'+go("Print","print()")+go("Edit","publish()","")+go("Go to plenary →","page(6)","")+'</div>',false)}
-function route(){const m=location.hash.match(/^#lesson-([1-7])-([0-6])$/);if(m){i=Number(m[1])-1;page(+m[2])}else home()}
+const periods=[
+ ["Bell task",5,"Ask pupils to start on their own. Take the register while pupils compare the cakes. Ask for the missing detail before moving on."],
+ ["Meet Madison",10,"Read the profile together for 2 minutes. Model a sketch for 3. Give pairs 3 minutes to explain what changes for the driver. Take answers for 2."],
+ ["Task 1",15,"Model the first ticket for 3 minutes. Allow 6 for the other teams. Give 4 to fix the mix-up and explain. Compare tickets for 2."],
+ ["Task 2",20,"Give 5 minutes for the design, 5 to write the brief, 5 to test it with a partner or the self-check, and 5 to revise and respond to a change."],
+ ["Plenary",10,"Allow 4 minutes for the simulation questions and 4 for an independent explanation. Take two answers and download evidence in the final 2 minutes."]
+];
+const icing=['Pink','Blue','Yellow','Purple'],shapes=['Stars','Hearts','Flowers'],ink=['#fa90ac','#72c8fc','#ffdc6d','#c6a3ff'];
+function bake(v){
+ const [height,c,top]=v;
+ let rows='';
+ for(let r=0;r<height;r++){let w=206-45*r,y=130-r*37;
+ rows+='<rect x="'+(150-w/2)+'" y="'+(y-37)+'" width="'+w+'" height="37" rx="7" fill="'+ink[c]+'"/><path d="M'+(150-w/2+6)+' '+(y-23)+'h'+(w-12)+'" stroke="white" stroke-width="6" stroke-dasharray="6 10"/>'}
+ return '<svg viewBox="0 0 300 150" role="img" aria-label="'+describe(v)+'" class="bake"><g stroke="#2b2153" stroke-width="3" stroke-linecap="round"><path d="M31 133h238" stroke-width="7"/>'+rows+'</g><text x="150" y="'+(131-height*37)+'" text-anchor="middle" font-size="31" fill="#9b1950">'+['★ ★ ★','♥ ♥ ♥','✿ ✿ ✿'][top]+'</text></svg>'
+}
+function describe(v){return [v[0]+' tier'+(v[0]>1?'s':''),icing[v[1]],shapes[v[2]]].join(' · ')}
+const cakePair='<div class="pairPic"><div>'+bake([2,0,0])+'A</div><div>'+bake([1,1,0])+'B</div></div>';
+const cakeOrder=["Blue icing","4 pm","Lemon sponge","Star shapes","Oak Hall","Two tiers","Vanilla filling","Friday","30 slices"];
+const hour=[
+[
+["Spot two changes","Look at cakes A and B. Tap the two things that change.",["Icing colour","Top shapes","Number of tiers","Number of stars"],[0,2],"Count the layers. Then look at the icing.",cakePair],
+["What stayed the same?","Look at the top of both cakes.",["Hearts","Stars","Flowers"],[1],"Look at the small shapes above the icing.",cakePair],
+["Find the order","Which card describes cake A?",["Two tiers · blue · stars","One tier · pink · hearts","Two tiers · pink · stars"],[2],"A tier is a layer of cake. Check all three details.",cakePair],
+["Help a friend draw cake B","Pick the three details a friend needs.",["One tier","£25","Stars","Blue icing","Made on Tuesday"],[0,2,3],"Could your friend see that detail in the picture?",bake([1,1,0])],
+["Write a mystery order","Choose A or B. Describe it without using its letter. Include the colour, tiers and top shape.","My cake has …","Include the colour, number of tiers and top shape. Could a friend guess it?",cakePair]],
+[
+["Meet Madison Lee","bio"],
+["How does the tablet help?","A customer wants to see the same cake with three different tops. What could Madison do?",["Bake three full cakes first","Copy the sketch and change each top","Draw a delivery map"],[1],"Which tool lets her keep most of the design?"],
+["Watch a sketch take shape","demo"],
+["New job, new details","Talk to a partner or think quietly. A driver is taking the cake to a party. Which detail matters now?",["Pink icing","Flower shape","Party address"],[2],"Imagine trying to find the party."],
+["Explain the swap","Why is an address useful for a driver but missing from a cake sketch?","The driver needs … because … The sketch only needs …","Say what each person is trying to do."]],
+[
+["Build the decorator’s card","Pick the three details that show how the cake should look.",cakeOrder,[0,3,5],"Look for a colour, a shape and the number of tiers."],
+["Build the baker’s card","Pick the three details about flavour, filling and how many people to serve.",cakeOrder,[2,6,8],"The baker needs to know what is inside and how much to make."],
+["Build the driver’s card","Pick the day, time and place.",cakeOrder,[1,4,7],"The driver needs to know when and where to go."],
+["Check the three cards","tickets"],
+["Repair a broken order","The driver got Friday, 4 pm and blue icing. Pick the detail to remove and its replacement.",["4 pm","Blue icing","Friday","Oak Hall","Star shapes"],[1,3],"The driver has a time and day. What is missing?"],
+["What could go wrong?","Explain how the mix-up could affect the party.","If the driver only knew … then … I would add …","Name the missing detail, a problem it could cause and your fix."],
+["Change the purpose","The customer wants a picture of a cut slice. Which two extra details should the artist show?",["Delivery time","Lemon sponge","Vanilla filling","Venue"],[1,2],"Now the customer can see inside the cake."]],
+[
+["Design your own cake","design"],
+["Write the design brief","Tell another decorator how to copy your cake. Include the tiers, colour and top shape.","Make a cake with … On top …","Describe the tiers, colour and top. Leave out the time and price.","mine"],
+["Test your instructions","rebuild"],
+["Improve your brief","Compare the two cakes. Rewrite your instructions so that someone else can get an exact match.","My clearer instructions are …","Include a number, an icing colour and the shape. If the cakes matched, make your instructions shorter.","compare"],
+["Here comes a change","The party moves to River Café at 5 pm. Who needs a new card?",["Decorator only","Driver only","Everyone must start again"],[1],"The cake itself has not changed."],
+["Write the new delivery card","It is still Friday. Write one line the driver can use.","Deliver to … on … at …","Check the new place, day and time.","delivery"],
+["Defend your design","Why can the decorator keep the old card even though the driver needs a new one?","The decorator needs … The driver needs …","Use the word abstraction. Explain why the two jobs need different information."]],
+[
+["A bakery game","A simulation is a computer model of something real. Pick two details a game needs to let players decorate a cake.",["The baker’s bus route","Icing colours","The shop’s rent","Top shapes"],[1,3],"Imagine what the player can change.",bake([2,2,1])],
+["Switch games","Now players deliver cakes. Which two things must the game show?",["Roads","Inside the cake","Addresses","The baker’s favourite song"],[0,2],"What would help a player find a building?"],
+["Test a claim","‘Abstraction means leaving out as much as possible.’ Is that always a good idea?",["Yes, even if the map loses its roads.","No, keep what the user needs."],[1],"Would the model still work for its purpose?"],
+["Exit ticket","Design a football game. Name one thing to keep and one to leave out. Explain why.","I would keep … because … I would leave out … because …","Check that both choices help someone play the game.",art(1)],
+["In your own words","What is abstraction? Give a new example outside the bakery.","Abstraction means … For example …","Have you named the purpose and a detail you can leave out?"]]
+];
+const stretch=[
+["The mystery cake","Invent cake C. Change just one detail from A. Write a clue so someone can spot what changed."],
+["Pitch a new tool","What could a cake design app hide while Madison draws? Explain when she might want to see it again."],
+["A fourth team","Make a card for the person sending the bill. Invent the missing details they need. What can they ignore?"],
+["Design a bakery app","Draw two screens on paper or describe them here. One is for the driver, one for the decorator. Explain which details each person can change."],
+["Challenge a friend","Describe a job without naming it. Give three useful details and a red herring. Can someone spot the detail to leave out?"]
+];let phase=0,step=0,H,K,Q,clockId;
+function teacherPlan(){show('<article><h1>Lesson 1 · 60 minutes</h1><p>By the end, pupils should be able to choose details for a purpose and explain what would go wrong if a useful detail were missing.</p>'+periods.map((p,n)=>'<div class="strip"><b>'+p[0]+' · '+p[1]+' min</b><p>'+p[2]+'</p>'+go('Open '+p[0],'hourPage('+n+',0)',"")+'</div>').join("")+'<p>At each finish screen, pupils can try a stretch task while they wait for your signal. The starter timer runs on each device. It does not lock the lesson.</p>'+go("Return to my work","start(0)")+go("Restart five-minute timer","restartBell()","")+'</article>')}
+function restartBell(){hData().start=Date.now();hourPage(0,0)}
+function hData(){return S.bakery??={ok:{},work:{},bonus:{},design:[2,0,2],copy:[1,1,0]}}
+function hDone(p){return hour[p].every((_,s)=>S.bakery?.ok[p+"."+s])}
+function hstart(){let b=hData();if(b.finished)return hourPage(0,0);hourPage(b.phase||0,b.step||0)}
+function road(){return '<div class="eyebrow">Lesson 1 · Abstraction</div><ol class="road">'+periods.map(([name],n)=>'<li class="'+(phase===n?"active":hDone(n)?"passed":"")+'">'+(hDone(n)&&phase!==n?'✓ ':'')+name.replace("Meet Madison","Meet")+'</li>').join("")+'</ol><div class="pos"><span>'+periods[phase][0]+' · '+periods[phase][1]+' min</span><span>'+(Q?'Step '+(step+1)+' of '+hour[phase].length:'✓ Complete')+'</span>'+(phase===0?'<span id="bellTime"></span>':'')+'</div>'}
+function tickBell(){const el=document.getElementById('bellTime');if(!el){clearInterval(clockId);return}let t=Math.max(0,Math.ceil((H.start+300000-Date.now())/1000));el.textContent=t?Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+" left":"Time to check";if(!t)clearInterval(clockId)}
+function hourPage(p,s){
+ clearInterval(clockId);i=0;d=unit[0];phase=p;step=s;H=hData();if(s>hour[p].length)s=0;if((p===2&&s===3)||(p===3&&s>0&&s<4)){const missing=hour[p].findIndex((_,n)=>n<s&&!H.ok[p+"."+n]);if(missing>=0)step=s=missing}if(p===0&&!H.start)H.start=Date.now();
+ K=p+"."+s;Q=hour[p][s];H.phase=p;H.step=s;save();
+ history.replaceState(null,"","#bakery-"+p+"-"+s);
+ if(!Q&&!hDone(p))return hourPage(p,hour[p].findIndex((_,k)=>!H.ok[p+"."+k]));
+ show('<article class="bakery">'+road()+(Q?'<h1>'+Q[0]+'</h1>'+hBody()+'<div id="msg" role="status"></div><div class="actions" id="buttons"></div>':finishBox())+'<div class="actions">'+(p||s?go('← Back',s?'hourPage(phase,step-1)':'hourPage(phase-1,hour[phase-1].length)','back'):'')+'</div></article>');
+ if(p===0){tickBell();clockId=setInterval(tickBell,1000)}
+ if(!Q)return;
+ if(selecting())refreshChoices();
+ if(Q[1]==="design"||Q[1]==="rebuild")showDesign();
+ if(Q[1]==="demo"&&H.ok[K])revealOrder();
+ if(writing()){let el=document.getElementById("response");el.value=H.work[K]||"";el.oninput=()=>{H.work[K]=el.value;invalidateH();save()}}
+ hButtons();wordHelp()
+}
+function selecting(){return Array.isArray(Q[2])}
+function writing(){return Q.length>=4&&!selecting()}
+function hBody(){
+ if(Q[1]==='bio')return '<div class="split">'+art(0)+'<div><b>Cake designer</b><p>'+d[4]+'</p><p>'+d[5]+'</p></div></div><div class="strip">'+d[6]+'</div><a class="mini" href="'+links[0]+'" target="_blank" rel="noopener">Read Madison’s interview ↗</a>';
+ if(Q[1]==='demo')return '<div class="clue"><b>Abstraction</b> · Keep what matters for this job. Leave out the rest.</div><p>A customer wants a picture of the cake.</p><div id="modelCake"></div><div class="row" id="modelFacts">'+['Two tiers','Pink icing','£40','Stars','3 pm'].map(t=>'<div class="chip">'+t+'</div>').join("")+'</div>';
+ if(Q[1]==='tickets')return '<p>Read each card. Cover the job titles and tell a partner which team needs each one. Working alone? Say the job for each card.</p>'+["Decorator","Baker","Driver"].map((v,n)=>'<div class="strip"><b>'+v+'</b><br>'+(H.work["2."+n]||[]).map(k=>cakeOrder[k]).join(" · ")+'</div>').join('');
+ if(Q[1]==='design'||Q[1]==='rebuild')return (Q[1]==='design'?'<p>Choose the tiers, icing and top. Try two designs, then save your favourite.</p>':'<p>Let a partner use only your instructions, or try it yourself. Rebuild the cake without looking back.</p><div class="strip">'+esc(H.work["3.1"])+'</div>')+'<div id="builder"></div>';
+ let v=Q[4+Number(selecting())]||"";
+ if(v==="mine")v=bake(H.design);
+ if(v==="delivery")v='<div class="strip">New place · River Café<br>New time · 5 pm</div>';
+ if(v==="compare")v='<div class="pairPic"><div>'+bake(H.design)+'Original</div><div>'+bake(H.copy)+'Copy</div></div><div class="strip">First draft · '+esc(H.work["3.1"])+'</div>';
+ return '<p>'+Q[1]+'</p>'+v+(selecting()?'<div id="choices" class="pickList"></div>':'<label class="mini">Write your answer<textarea id="response" spellcheck="true" placeholder="'+Q[2]+'"></textarea></label><details class="shortHelp"><summary>Help me start</summary><p>'+Q[3]+'</p></details>')
+}
+function invalidateH(){delete H.ok[K];H.finished=false;if(K==="3.1"){delete H.ok["3.2"];delete H.ok["3.3"]}document.getElementById("msg").innerHTML="";hButtons()}
+function refreshChoices(){
+ const a=H.work[K]||[];
+ document.getElementById("choices").innerHTML=Q[2].map((v,n)=>'<button aria-pressed="'+a.includes(n)+'" class="'+(a.includes(n)?"chosen":"")+'" onclick="tapH('+n+')">'+(a.includes(n)?"✓ ":"")+v+'</button>').join('');
+}
+function tapH(n){
+ let a=H.work[K]??=[];
+ if(a.includes(n))a.splice(a.indexOf(n),1);else if(Q[3].length===1)H.work[K]=[n];else if(a.length<Q[3].length)a.push(n);else return tell("Tap a ticked detail to remove it first.");
+ invalidateH();save();refreshChoices()
+}
+function tell(t,ok=false){document.getElementById("msg").innerHTML='<div class="'+(ok?'good':'hint')+'">'+t+'</div>'}
+function hButtons(){
+ let ok=H.ok[K],a=H.work[K]||[],last=step===hour[phase].length-1;
+ let label=ok?(last?'Finish '+periods[phase][0]:'Next step')+' →':selecting()?'Check answer · '+a.length+'/'+Q[3].length:writing()?'Save my answer':({bio:'Try a question →',demo:'Show what to keep',tickets:'Find the mistake →',design:'Save my design',rebuild:'Compare cakes'})[Q[1]];
+ document.getElementById("buttons").innerHTML=go(label,ok?'hourPage(phase,step+1)':'checkH()')
+}
+function revealOrder(){
+ document.getElementById("modelCake").innerHTML=bake([2,0,0]);document.querySelectorAll("#modelFacts .chip").forEach((el,n)=>{const keep=n!==2&&n!==4;el.classList.toggle("off",!keep);el.prepend(keep?'✓ ':'× ')});
+ tell("The customer can see the design. The price and time belong on other cards.",true)
+}
+function checkH(){
+ if(selecting()){
+ let a=H.work[K]||[];if(a.length!==Q[3].length)return tell("Pick "+Q[3].length+" in total.");
+ if(a.some(v=>!Q[3].includes(v))){H.work[K]=a.filter(v=>Q[3].includes(v));refreshChoices();hButtons();save();return tell(Q[4]+" Try again.")}
+ tell("✓ Correct. "+Q[4],true)
+ }else if(writing()){
+ let v=(H.work[K]||"").trim();if(v.split(/\s+/).length<4)return tell("Write at least four words. "+Q[3]);
+ if(["3.1","3.3"].includes(K)){
+ const [num,col,symbol]=H.design,words=v.toLowerCase();
+ if(!words.includes(icing[col].toLowerCase())||!words.includes(shapes[symbol].slice(0,-1).toLowerCase())||!(words.includes(String(num))||words.includes(["","one","two","three"][num]))){
+ tell("Check your brief against your cake. Have you included the number, colour and shape? "+'<button onclick="acceptBrief()">I used different words · save</button>');return}
+ }
+ if(K==="3.5"&&(!/friday/i.test(v)||!/river/i.test(v)||!/caf/i.test(v)||!/(5|17|five)/i.test(v)))return tell("Check the day, place and new time.");
+ tell("✓ Saved. Check your work. "+Q[3],true)
+ }else if(Q[1]==="demo")revealOrder();
+ else if(Q[1]==="design"){
+ if(!H.changed)return tell("Tap a different colour, shape or number to try a second design.");
+ H.work[K]=describe(H.design);tell("✓ Saved · "+H.work[K],true)
+ }else if(Q[1]==="rebuild"){
+ H.work[K]=describe(H.copy);tell((describe(H.design)===describe(H.copy)?"The cakes match.":"Spot the differences.")+'<div class="pairPic"><div>'+bake(H.design)+'Original</div><div>'+bake(H.copy)+'Copy</div></div>',true)
+ }
+ H.ok[K]=true;save();if(["bio","tickets"].includes(Q[1]))return hourPage(phase,step+1);hButtons()
+}
+function acceptBrief(){H.ok[K]=true;save();tell("Saved. Ask someone if they can picture the cake from your words.",true);hButtons()}
+function showDesign(){
+ const v=Q[1]==='design'?H.design:H.copy;
+ document.getElementById("builder").innerHTML='<div class="split"><div>'+bake(v)+'<center>'+describe(v)+'</center></div><div>'+[[1,2,3],icing,shapes].map((a,n)=>'<b>'+["Tiers","Icing","Top"][n]+'</b><div class="pickList">'+a.map((x,k)=>'<button aria-pressed="'+(v[n]===(n?k:k+1))+'" class="'+(v[n]===(n?k:k+1)?'chosen':'')+'" onclick="changeCake('+n+','+(n?k:k+1)+')">'+x+'</button>').join("")+'</div>').join("")+'</div></div>'
+}
+function changeCake(n,v){let first=Q[1]==='design',a=first?H.design:H.copy;if(a[n]===v)return;a[n]=v;if(first)H.changed=true;for(let k=step+1;k<=3;k++)delete H.ok["3."+k];invalidateH();showDesign();save()}
+function finishBox(){
+ let last=phase===4,bonus=stretch[phase];
+ return '<div class="good">✓ '+periods[phase][0]+' complete. Your work is saved.</div><h1>Finished early?</h1><div class="clue"><b>'+bonus[0]+'</b><p>'+bonus[1]+'</p><label>Optional challenge · saves as you type<textarea oninput="H.bonus[phase]=this.value;save()">'+esc(H.bonus[phase]||"")+'</textarea></label></div>'+(phase===3?go("Make a magazine page","j=5;idx=\'0-5\';publish()",""):"")+'<p class="mini">'+(last?"Download your work before you leave.":"When your teacher says to move on, use the purple button.")+'</p><div class="actions">'+(last?go("Download my work","downloadWork()")+go("Finish lesson","H.finished=true;save();home()",""):go((phase===0?"Meet Madison":"Start "+periods[phase+1][0])+" →","hourPage(phase+1,0)"))+'</div>'
+}
+function hourReport(){if(!S.bakery)return "";let b=S.bakery;return "\nLesson 1 · Bakery\n"+hour.map((set,p)=>periods[p][0]+"\n"+set.map((q,s)=>{const k=p+"."+s,a=b.work[k];return (b.ok[k]?"✓ ":"– ")+q[0]+"\n"+(Array.isArray(a)?a.map(n=>q[2][n]).join(", "):a||"")}).join("\n")+"\nChallenge: "+(b.bonus[p]||"")).join("\n\n")}
+function route(){const hr=location.hash.match(/^#bakery-([0-4])-([0-9])$/);if(hr)return hourPage(+hr[1],+hr[2]);const m=location.hash.match(/^#lesson-([1-7])-([0-6])$/);if(m){i=Number(m[1])-1;page(+m[2])}else home()}
 window.onhashchange=route;route();
 </script></html>
